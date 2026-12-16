@@ -1,0 +1,89 @@
+<section id="stock-similarity-view" hidden aria-labelledby="stock-similarity-title">
+  <section class="panel panel-inner similarity-settings" aria-labelledby="stock-similarity-title">
+    <div class="similarity-heading">
+      <h1 id="stock-similarity-title" class="panel-title">个股走势相似度</h1>
+      <p id="stock-similarity-coverage" class="panel-subtitle"></p>
+    </div>
+    <div class="filters similarity-filters" role="group" aria-label="走势对比设置">
+      <div class="similarity-security similarity-anchor">
+        <label for="stock-similarity-anchor">观察个股</label>
+        <div class="relations-combobox"><input id="stock-similarity-anchor" type="search" placeholder="代码、简称或拼音" autocomplete="off"></div>
+      </div>
+      <div class="similarity-security similarity-peer">
+        <label for="stock-similarity-peer">对照个股</label>
+        <div class="relations-combobox"><input id="stock-similarity-peer" type="search" placeholder="代码、简称或拼音" autocomplete="off"></div>
+      </div>
+      <label>截至交易日<select id="stock-similarity-date"></select></label>
+      <label>回看窗口
+        <select id="stock-similarity-window">
+          <option value="20">20 个交易日</option>
+          <option value="60" selected>60 个交易日</option>
+          <option value="120">120 个交易日</option>
+        </select>
+      </label>
+    </div>
+    <p id="stock-similarity-status" class="panel-subtitle" role="status"></p>
+  </section>
+
+  <div class="similarity-layout">
+    <section class="panel panel-inner similarity-compare" aria-labelledby="stock-similarity-compare-title">
+      <div class="panel-heading similarity-toolbar">
+        <div>
+          <h2 id="stock-similarity-compare-title" class="panel-title">日 K 线与成交量</h2>
+          <p id="stock-similarity-range" class="panel-subtitle"></p>
+        </div>
+        <div class="similarity-chart-actions">
+          <div class="similarity-chart-modes" role="group" aria-label="图表模式">
+            <button id="stock-similarity-mode-price" type="button" aria-pressed="true" aria-controls="stock-similarity-chart">双股日K</button>
+            <button id="stock-similarity-mode-relative" type="button" aria-pressed="false" aria-controls="stock-similarity-chart">归一叠加</button>
+          </div>
+          <button id="stock-similarity-ma" class="similarity-chart-ma" type="button" aria-pressed="true" aria-controls="stock-similarity-chart">MA5/10/20</button>
+          <button id="stock-similarity-reset" class="similarity-chart-ma" type="button" aria-controls="stock-similarity-chart">回到最新</button>
+        </div>
+      </div>
+      <dl class="similarity-metrics">
+        <div><dt>Pearson 相关系数</dt><dd id="stock-similarity-coefficient">—</dd></div>
+        <div><dt>有效配对日</dt><dd id="stock-similarity-sample">—</dd></div>
+        <div><dt>同涨同跌比例</dt><dd id="stock-similarity-direction">—</dd></div>
+      </dl>
+      <p id="stock-similarity-metric-status" class="panel-subtitle similarity-metric-status"></p>
+      <p id="stock-similarity-chart-caption" class="panel-subtitle similarity-chart-caption"></p>
+      <div class="similarity-screen">
+        <div id="stock-similarity-legend" class="similarity-legend" hidden>
+          <span class="similarity-anchor">观察股 <strong id="stock-similarity-anchor-label"></strong> <span id="stock-similarity-anchor-close"></span> <span class="similarity-daily-change">涨跌幅 <span id="stock-similarity-anchor-change"></span></span></span>
+          <span class="similarity-peer">对照股 <strong id="stock-similarity-peer-label"></strong> <span id="stock-similarity-peer-close"></span> <span class="similarity-daily-change">涨跌幅 <span id="stock-similarity-peer-change"></span></span></span>
+          <time id="stock-similarity-cursor-date" hidden></time>
+        </div>
+        <canvas id="stock-similarity-chart" class="similarity-chart" role="img" aria-label="从上到下依次为观察股日 K 线、对照股日 K 线和两股并排成交量" aria-describedby="stock-similarity-anchor-close stock-similarity-anchor-change stock-similarity-peer-close stock-similarity-peer-change stock-similarity-cursor-date stock-similarity-readout" hidden></canvas>
+        <p id="stock-similarity-readout" hidden></p>
+        <p id="stock-similarity-empty" class="similarity-empty">所选区间暂无日 K 线行情。</p>
+      </div>
+      <details class="similarity-method">
+        <summary>计算口径</summary>
+        <p>沪深主板个股按窗口内的同日复权涨跌幅计算 Pearson 相关系数。有效配对日须达到窗口的 80%，且两只股票的收益均有波动。排名显示正相关个股。同涨同跌比例为同日均上涨或均下跌的天数除以全部有效配对日。</p>
+        <p>双股日 K 线按相同交易日对齐，各用自身的复权价格刻度，收高为红，收低为绿。归一叠加以区间内首个共同有效收盘日为 100，使用同一刻度比较两股的相对走势。底部成交量使用同一股数刻度，青色为观察股，橙色为对照股。缺少行情的日期留空。</p>
+        <p>股票代码旁显示截至日的申万一级行业及走势最相似的财联社概念。概念相关性取近 60 个交易日，至少配对 48 日，计算概念收益时剔除该股。有合格结果时显示概念标签。</p>
+      </details>
+    </section>
+
+    <section class="panel panel-inner similarity-rank-panel" aria-labelledby="stock-similarity-rank-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="stock-similarity-rank-title" class="panel-title">相似个股</h2>
+          <p id="stock-similarity-rank-note" class="panel-subtitle" role="status"></p>
+        </div>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="stock-similarity-rank-title" tabindex="0">
+        <table class="similarity-ranks">
+          <thead><tr><th scope="col">排名</th><th scope="col">对照个股</th><th scope="col" title="截至交易日的单日复权涨跌幅">涨跌幅</th><th scope="col">Pearson</th><th scope="col">配对日</th></tr></thead>
+          <tbody id="stock-similarity-ranks"></tbody>
+        </table>
+      </div>
+      <div class="pagination similarity-pagination" id="stock-similarity-pagination" role="group" aria-label="相似个股分页" hidden>
+        <button class="control" id="stock-similarity-prev" type="button" aria-controls="stock-similarity-ranks">上一页</button>
+        <select id="stock-similarity-page" aria-label="选择相似个股页码" aria-controls="stock-similarity-ranks"></select>
+        <button class="control" id="stock-similarity-next" type="button" aria-controls="stock-similarity-ranks">下一页</button>
+      </div>
+    </section>
+  </div>
+</section>

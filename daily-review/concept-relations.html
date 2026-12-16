@@ -1,0 +1,100 @@
+<div id="factor-concepts-panel" class="factor-tabpanel" role="tabpanel" aria-labelledby="factor-concepts-tab" hidden>
+  <section class="panel panel-inner concept-relations-overview" aria-labelledby="concept-relations-title">
+    <div class="panel-heading">
+      <div>
+        <h1 id="concept-relations-title" class="panel-title">概念相关性</h1>
+        <p id="concept-relations-source" class="panel-subtitle"></p>
+      </div>
+      <div class="filters concept-relations-controls">
+        <div class="relations-field">
+          <label for="concept-relations-anchor">观察概念</label>
+          <div class="relations-combobox">
+            <input id="concept-relations-anchor" type="search" autocomplete="off" placeholder="搜索名称或代码">
+          </div>
+        </div>
+        <div class="relations-field">
+          <label for="concept-relations-peer">对照概念</label>
+          <div class="relations-combobox">
+            <input id="concept-relations-peer" type="search" autocomplete="off" placeholder="搜索名称或代码">
+          </div>
+        </div>
+        <label>截至交易日
+          <select id="concept-relations-date"></select>
+        </label>
+        <label>回看窗口
+          <select id="concept-relations-window">
+            <option value="10">10 个交易日</option>
+            <option value="20" selected>20 个交易日</option>
+            <option value="60">60 个交易日</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="concept-relations-status" aria-live="polite">
+      <div>
+        <div class="concept-relations-caption">Pearson 相关系数</div>
+        <strong id="concept-relations-current" class="concept-relations-value">—</strong>
+      </div>
+      <div>
+        <div class="concept-relations-caption">同日有效收益</div>
+        <strong id="concept-relations-sample" class="concept-relations-value">—</strong>
+      </div>
+      <div class="concept-relations-period">
+        <p id="concept-relations-range"></p>
+        <p class="panel-subtitle">相关系数使用完整回看窗口，且至少 80% 的交易日须有两者收益。</p>
+      </div>
+    </div>
+    <p id="concept-relations-input-status" class="panel-subtitle" role="status"></p>
+  </section>
+
+  <div class="concept-relations-layout">
+    <section class="panel panel-inner concept-relations-neighbors" aria-labelledby="concept-relations-rank-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="concept-relations-rank-title" class="panel-title">相关度最高的概念</h2>
+          <p id="concept-relations-rank-note" class="panel-subtitle"></p>
+        </div>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="concept-relations-rank-title" tabindex="0">
+        <table class="concept-relations-rank-table">
+          <thead><tr><th scope="col">排名</th><th scope="col">对照概念</th><th scope="col">Pearson</th><th scope="col">有效日</th></tr></thead>
+          <tbody id="concept-relations-ranks"></tbody>
+        </table>
+      </div>
+      <nav id="concept-relations-rank-pagination" class="relations-rank-pagination" aria-label="相关排名分页">
+        <button id="concept-relations-rank-prev" class="control" type="button">上一页</button>
+        <select id="concept-relations-rank-page" aria-label="排名页码"></select>
+        <button id="concept-relations-rank-next" class="control" type="button">下一页</button>
+      </nav>
+    </section>
+
+    <div class="concept-relations-charts">
+      <section class="panel panel-inner" aria-labelledby="concept-relations-performance-title">
+        <div class="panel-heading concept-relations-chart-heading">
+          <div>
+            <h2 id="concept-relations-performance-title" class="panel-title">两概念累计收益</h2>
+            <p class="panel-subtitle">仅用两者都有收益的交易日复利累计，缺值处断开。</p>
+          </div>
+          <div class="concept-relations-legend" aria-label="收益曲线">
+            <span><i class="concept-relations-anchor-line" aria-hidden="true"></i><span id="concept-relations-anchor-label"></span></span>
+            <span><i class="concept-relations-peer-line" aria-hidden="true"></i><span id="concept-relations-peer-label"></span></span>
+          </div>
+        </div>
+        <canvas id="concept-relations-performance" class="concept-relations-canvas" role="img" aria-label="累计收益走势"></canvas>
+        <p id="concept-relations-performance-readout" class="relations-chart-readout"></p>
+        <p id="concept-relations-performance-empty" class="concept-relations-empty" hidden>暂无可绘制的同日收益。</p>
+      </section>
+      <section class="panel panel-inner" aria-labelledby="concept-relations-rolling-title">
+        <div class="panel-heading concept-relations-chart-heading">
+          <div>
+            <h2 id="concept-relations-rolling-title" class="panel-title">滚动 Pearson 相关系数</h2>
+            <p id="concept-relations-rolling-note" class="panel-subtitle"></p>
+          </div>
+        </div>
+        <canvas id="concept-relations-rolling" class="concept-relations-canvas concept-relations-canvas-rolling" role="img" aria-label="滚动 Pearson 走势"></canvas>
+        <p id="concept-relations-rolling-readout" class="relations-chart-readout"></p>
+        <p id="concept-relations-rolling-empty" class="concept-relations-empty" hidden>暂无达到有效样本门槛的滚动区间。</p>
+      </section>
+    </div>
+  </div>
+</div>

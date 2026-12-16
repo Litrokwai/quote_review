@@ -1,0 +1,114 @@
+#factor-market-panel .industry-market-heading {
+  align-items: flex-end;
+}
+#factor-market-panel .industry-market-field {
+  display: grid;
+  gap: 4px;
+}
+#factor-market-panel .industry-market-field input {
+  width: clamp(124px, 16vw, 177px);
+}
+#factor-market-panel .industry-market-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+#factor-market-panel .industry-market-summary span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+#factor-market-panel .industry-market-summary strong {
+  font-size: clamp(19px, 2.4vw, 25px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+#factor-market-panel .industry-market-layout {
+  display: grid;
+  grid-template-columns: minmax(225px, .8fr) minmax(0, 1.8fr);
+  align-items: start;
+  gap: 10px;
+}
+#factor-market-panel .industry-market-charts {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+#factor-market-panel .industry-market-rank {
+  width: 100%;
+}
+#factor-market-panel .industry-market-rank :is(th, td) {
+  padding-block: 6px;
+}
+#factor-market-panel .industry-market-rank th:not(:first-child),
+#factor-market-panel .industry-market-rank td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#factor-market-panel .industry-market-rank button {
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+#factor-market-panel .industry-market-rank button:hover,
+#factor-market-panel .industry-market-rank [aria-pressed="true"] {
+  color: var(--accent);
+}
+#factor-market-panel .industry-market-rank tr.is-selected {
+  background: var(--accent-soft);
+}
+#factor-market-panel .industry-market-rank tr.is-selected td:first-child {
+  box-shadow: inset 2px 0 var(--accent);
+}
+#factor-market-panel .industry-market-chart-heading {
+  margin-bottom: 7px;
+}
+#factor-market-panel .industry-market-legend,
+#factor-market-panel .industry-market-legend > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#factor-market-panel .industry-market-legend {
+  gap: 6px 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+#factor-market-panel .industry-market-legend i {
+  width: 18px;
+  border-top: 2px solid var(--accent);
+}
+#factor-market-panel .industry-market-legend > span:nth-child(2) i {
+  border-top: 2px dashed var(--amber);
+}
+#factor-market-panel .industry-market-canvas {
+  --line: #34434a;
+
+  display: block;
+  width: 100%;
+  height: 218px;
+  border-radius: 5px;
+  background: var(--background);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#factor-market-panel .industry-market-canvas-rolling {
+  height: 186px;
+}
+#factor-market-panel .industry-market-empty {
+  padding: 18px 0;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 740px) {
+  #factor-market-panel .industry-market-layout { grid-template-columns: minmax(0, 1fr); }
+  #factor-market-panel .industry-market-canvas { height: 183px; }
+  #factor-market-panel .industry-market-canvas-rolling { height: 167px; }
+}

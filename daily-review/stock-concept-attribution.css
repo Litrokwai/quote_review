@@ -1,0 +1,93 @@
+.stock-concept-attribution-panel {
+  min-width: 0;
+  margin-block-end: 12px;
+}
+.stock-concept-attribution-panel .panel-heading {
+  align-items: flex-end;
+  margin-block-end: 8px;
+}
+.stock-concept-attribution-panel input[type="search"] {
+  inline-size: 168px;
+  max-inline-size: 100%;
+}
+.stock-concept-attribution-table {
+  table-layout: fixed;
+  min-inline-size: 265px;
+}
+.stock-concept-attribution-table :is(th, td) {
+  overflow-wrap: anywhere;
+  padding: 6px 8px;
+  text-align: start;
+  vertical-align: top;
+}
+.stock-concept-attribution-table thead th {
+  background: var(--surface-raised);
+}
+.stock-concept-attribution-table tbody th {
+  font-weight: 650;
+}
+.stock-concept-attribution-table tbody tr:last-child th {
+  border-block-end: 0;
+}
+.stock-concept-attribution-table .review-stock-link {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.stock-concept-attribution-table .security-code {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.stock-concept-attribution-concept {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.stock-concept-attribution-concept:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.stock-concept-attribution-reading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  margin-block-start: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.stock-concept-attribution-reading span {
+  white-space: nowrap;
+}
+.stock-concept-attribution-table td:nth-child(2) .stock-concept-attribution-rho {
+  color: var(--accent);
+  font-weight: 680;
+}
+.stock-concept-attribution-empty {
+  color: var(--muted);
+}
+.stock-concept-attribution-method {
+  margin-block-start: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.stock-concept-attribution-method summary {
+  cursor: pointer;
+}
+.stock-concept-attribution-method summary:hover {
+  color: var(--accent);
+}
+@media (max-width: 520px) {
+  .stock-concept-attribution-table :is(th, td) {
+    padding-inline: 5px;
+  }
+  .stock-concept-attribution-table thead th {
+    white-space: normal;
+  }
+}

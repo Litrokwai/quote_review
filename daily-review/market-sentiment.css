@@ -1,0 +1,228 @@
+.sentiment-panel {
+  min-width: 0;
+  margin-block-end: 10px;
+}
+.sentiment-panel .panel-heading {
+  align-items: center;
+  margin-block-end: 8px;
+}
+.sentiment-theme-link {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.sentiment-theme-link:hover { text-decoration: underline; }
+.sentiment-summary {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 8px 16px;
+  margin-block-end: 10px;
+}
+.sentiment-current { min-width: 0; }
+.sentiment-regime,
+.sentiment-timeline button {
+  --sentiment-tone: var(--muted);
+  --sentiment-tint: var(--surface-raised);
+}
+:is(.sentiment-panel, .sentiment-history) [data-regime="broad"] {
+  --sentiment-tone: var(--up);
+  --sentiment-tint: var(--up-soft);
+}
+:is(.sentiment-panel, .sentiment-history) [data-regime="mainline"] {
+  --sentiment-tone: var(--accent);
+  --sentiment-tint: var(--accent-soft);
+}
+:is(.sentiment-panel, .sentiment-history) :is([data-regime="rotation"], [data-regime="broad-risk"]) {
+  --sentiment-tone: var(--amber);
+  --sentiment-tint: var(--amber-soft);
+}
+:is(.sentiment-panel, .sentiment-history) :is([data-regime="freezing"], [data-regime="weak"]) {
+  --sentiment-tone: var(--down);
+  --sentiment-tint: var(--down-soft);
+}
+.sentiment-regime {
+  color: var(--sentiment-tone);
+  font-size: clamp(24px, 3vw, 33px);
+  font-weight: 780;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+#sentiment-context { font-variant-numeric: tabular-nums; }
+.sentiment-reasons {
+  display: grid;
+  gap: 3px;
+  padding-inline-start: 14px;
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.sentiment-reasons:empty { display: none; }
+.sentiment-reasons li::marker { color: var(--muted); }
+.sentiment-reasons [data-seal-risk], .sentiment-metrics dd[data-seal-risk] { color: var(--amber); }
+.sentiment-reasons [data-seal-risk]::marker { color: var(--amber); }
+.sentiment-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--background);
+}
+.sentiment-metrics > div {
+  min-width: 0;
+  padding: 6px 8px;
+}
+.sentiment-metrics > div + div { border-inline-start: 1px solid var(--line); }
+.sentiment-metrics > div:nth-child(4n + 1) { border-inline-start: 0; }
+.sentiment-metrics > div:nth-child(n + 5) { border-block-start: 1px solid var(--line); }
+.sentiment-metrics dt {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.sentiment-metrics dd {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: clamp(15px, 1.7vw, 20px);
+  font-weight: 740;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sentiment-metrics dd small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+.sentiment-history {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  display: grid;
+  gap: 5px;
+  min-inline-size: 0;
+  margin-block-end: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.sentiment-history-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+.sentiment-timeline-rail {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  align-items: stretch;
+  gap: 5px;
+  min-inline-size: 0;
+}
+.sentiment-timeline-step {
+  margin-block: 2px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+}
+.sentiment-timeline-step:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sentiment-timeline-step:disabled {
+  color: var(--muted);
+  opacity: .45;
+}
+.sentiment-timeline {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding: 2px;
+}
+.sentiment-history:has(.sentiment-timeline:empty) { display: none; }
+.sentiment-timeline button {
+  flex: 0 0 108px;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  min-height: 43px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  text-align: start;
+  color: var(--sentiment-tone);
+  background: var(--sentiment-tint);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.sentiment-timeline button > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sentiment-timeline button[data-seal-risk] time::after {
+  content: "";
+  display: inline-block;
+  inline-size: 5px;
+  block-size: 5px;
+  margin-inline-start: 5px;
+  border-radius: 50%;
+  background: var(--amber);
+  vertical-align: middle;
+}
+.sentiment-timeline button:focus-visible {
+  outline-offset: 0;
+}
+.sentiment-timeline button time {
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.sentiment-timeline button:is(:hover, [aria-current="date"], [aria-current="true"], [aria-pressed="true"]) {
+  border-color: var(--sentiment-tone);
+}
+.sentiment-timeline button:is([aria-current="date"], [aria-current="true"], [aria-pressed="true"]) time {
+  color: var(--text);
+}
+.sentiment-method {
+  margin-block-start: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.sentiment-method summary { cursor: pointer; }
+.sentiment-method summary:hover { color: var(--accent); }
+.sentiment-rulebook {
+  margin-block-start: 5px;
+  padding: 6px 8px;
+  border-inline-start: 2px solid var(--line);
+  background: var(--background);
+  overflow-wrap: anywhere;
+}
+.sentiment-rulebook :is(ul, ol) { padding-inline-start: 16px; margin-block: 4px; }
+.sentiment-rulebook p + p { margin-block-start: 4px; }
+@media (max-width: 760px) {
+  .sentiment-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sentiment-metrics > div:nth-child(2n + 1) { border-inline-start: 0; }
+  .sentiment-metrics > div:nth-child(n + 3) { border-block-start: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .sentiment-summary { grid-template-columns: minmax(0, 1fr); }
+  .sentiment-timeline-rail { grid-template-columns: 28px minmax(0, 1fr) 28px; }
+}

@@ -1,0 +1,35 @@
+<section class="panel panel-inner sentiment-panel" id="market-sentiment" aria-labelledby="sentiment-title">
+  <div class="panel-heading">
+    <h2 class="panel-title" id="sentiment-title">市场情绪</h2>
+    <button type="button" class="sentiment-theme-link" id="sentiment-theme-link" hidden>查看主线</button>
+  </div>
+  <div class="sentiment-summary">
+    <div class="sentiment-current" aria-live="polite" aria-atomic="true">
+      <p class="sentiment-regime" id="sentiment-regime" data-regime="missing">—</p>
+      <p class="panel-subtitle" id="sentiment-context"></p>
+    </div>
+    <ul class="sentiment-reasons" id="sentiment-reasons" aria-label="判定依据"></ul>
+  </div>
+  <dl class="sentiment-metrics" aria-label="市场情绪指标">
+    <div><dt>市场量能</dt><dd id="sentiment-volume">—</dd></div>
+    <div><dt>市场成交额</dt><dd id="sentiment-turnover">—</dd></div>
+    <div><dt>上涨比例</dt><dd id="sentiment-breadth">—</dd></div>
+    <div><dt>涨停／跌停</dt><dd id="sentiment-limits">—</dd></div>
+    <div><dt>涨停封板率</dt><dd id="sentiment-seal">—</dd></div>
+    <div><dt>最高连板</dt><dd id="sentiment-height">—</dd></div>
+    <div><dt>昨涨停今红盘</dt><dd id="sentiment-follow">—</dd></div>
+    <div><dt>领涨概念封板占比</dt><dd id="sentiment-focus">—</dd></div>
+  </dl>
+  <details class="sentiment-method">
+    <summary>判定口径</summary>
+    <div class="sentiment-rulebook" id="sentiment-rulebook"></div>
+  </details>
+</section>
+<section class="sentiment-history" aria-labelledby="sentiment-timeline-title">
+  <h2 class="sentiment-history-label" id="sentiment-timeline-title">近期情绪</h2>
+  <div class="sentiment-timeline-rail">
+    <button class="sentiment-timeline-step" id="sentiment-timeline-prev" type="button" aria-controls="sentiment-timeline" aria-label="向左查看情绪日期" disabled>‹</button>
+    <div class="sentiment-timeline" id="sentiment-timeline" role="group" aria-labelledby="sentiment-timeline-title"></div>
+    <button class="sentiment-timeline-step" id="sentiment-timeline-next" type="button" aria-controls="sentiment-timeline" aria-label="向右查看情绪日期" disabled>›</button>
+  </div>
+</section>

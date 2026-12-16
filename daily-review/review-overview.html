@@ -1,0 +1,17 @@
+<section class="review-overview" aria-label="当日复盘摘要">
+  <article class="panel panel-inner review-overview-card" aria-labelledby="review-environment-title">
+    <h2 class="panel-title" id="review-environment-title">市场环境</h2>
+    <p class="review-environment-market" id="review-environment-market"></p>
+    <p class="panel-subtitle" id="review-environment-breadth"></p>
+    <dl class="review-environment-followup" aria-label="上一交易日涨停股的次日表现">
+      <div><dt>昨日涨停股红盘率</dt><dd id="review-environment-red">—</dd></div>
+      <div><dt>昨日涨停股连板率</dt><dd id="review-environment-repeat">—</dd></div>
+    </dl>
+    <p class="panel-subtitle" id="review-environment-sample"></p>
+  </article>
+  <article class="panel panel-inner review-overview-card">
+    <label class="panel-title" for="review-daily-note">复盘笔记</label>
+    <textarea id="review-daily-note" rows="4" maxlength="4000" placeholder="记录交易日观察与复盘要点" aria-describedby="review-daily-note-status"></textarea>
+    <p class="panel-subtitle" id="review-daily-note-status" role="status"></p>
+  </article>
+</section>

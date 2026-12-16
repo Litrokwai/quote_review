@@ -1,0 +1,122 @@
+<div id="factor-mainline-panel" class="factor-tabpanel" role="tabpanel" aria-labelledby="factor-mainline-tab" hidden>
+  <section class="panel panel-inner" aria-labelledby="mainline-title">
+    <div class="panel-heading mainline-overview">
+      <div>
+        <h1 id="mainline-title" class="panel-title">涨停主线</h1>
+        <p id="mainline-range" class="panel-subtitle" aria-live="polite"></p>
+      </div>
+      <div class="filters" role="group" aria-label="主线统计窗口">
+        <label>截至交易日<select id="mainline-date"></select></label>
+        <label>回看窗口
+          <select id="mainline-window">
+            <option value="5">5 个交易日</option>
+            <option value="10" selected>10 个交易日</option>
+            <option value="20">20 个交易日</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="panel-subtitle">封板覆盖率是封板股数除以窗口内有成交且符合复盘口径的概念成分股数。两项均按股票去重，使用各交易日的概念归属。</p>
+  </section>
+
+__DAILY_MAINLINES_VIEW__
+
+  <div class="mainline-layout">
+    <section class="panel panel-inner mainline-themes" aria-labelledby="mainline-themes-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="mainline-themes-title" class="panel-title">概念排行</h2>
+          <p class="panel-subtitle">点击概念查看封板股</p>
+        </div>
+        <div class="filters">
+          <label>搜索概念<input id="mainline-theme-search" type="search" placeholder="概念名称或代码"></label>
+          <label>最少封板股
+            <select id="mainline-minimum">
+              <option value="0">全部</option>
+              <option value="3" selected>3 只</option>
+              <option value="5">5 只</option>
+              <option value="10">10 只</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="mainline-themes-title">
+        <table class="mainline-table">
+          <thead id="mainline-theme-sort">
+            <tr>
+              <th scope="col">概念</th>
+              <th scope="col" aria-sort="descending"><button type="button" data-sort="coverageRate">封板覆盖率<span aria-hidden="true">↓</span></button></th>
+              <th scope="col"><button type="button" data-sort="stocks">封板股<span aria-hidden="true"></span></button></th>
+              <th scope="col"><button type="button" data-sort="sealCount">封板次<span aria-hidden="true"></span></button></th>
+              <th scope="col"><button type="button" data-sort="medianCorrelation">相关中位数<span aria-hidden="true"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="mainline-theme-rows"></tbody>
+        </table>
+      </div>
+      <div class="pagination mainline-pagination">
+        <p id="mainline-theme-page" aria-live="polite"></p>
+        <div class="page-actions">
+          <button id="mainline-theme-previous" class="control" type="button">上一页</button>
+          <button id="mainline-theme-next" class="control" type="button">下一页</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="mainline-drilldown">
+      <section class="panel panel-inner" aria-labelledby="mainline-members-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="mainline-members-title" class="panel-title">概念封板股</h2>
+            <p id="mainline-members-note" class="panel-subtitle" aria-live="polite"></p>
+            <p id="mainline-member-feedback" class="panel-subtitle"></p>
+            <p id="mainline-seal-note" class="panel-subtitle"></p>
+            <details class="panel-subtitle"><summary>角色判定口径</summary><p>领涨看概念窗口首个封板日的板数和首次封板时间。后排看当天晚封、板数较低。首日已有至少两只封板后，后续首次封板的股票列为补涨候选。中军取有市值记录的封板股前 25%，市值使用各股窗口内最近一次可用封板日。标签可重叠。</p></details>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="mainline-members-title">
+          <table class="mainline-table">
+            <thead id="mainline-member-sort">
+              <tr>
+                <th scope="col"><button type="button" data-sort="symbol">股票<span aria-hidden="true"></span></button></th>
+                <th scope="col">角色线索</th>
+                <th scope="col"><button type="button" data-sort="sealCount">封板次<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="touchCount">触板次<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="sealRate">封板率<span aria-hidden="true"></span></button></th>
+                <th scope="col"><button type="button" data-sort="correlation">与概念相关<span aria-hidden="true"></span></button></th>
+                <th scope="col">封单量</th><th scope="col">封单额</th><th scope="col">最大封单额</th><th scope="col">封单额／成交额</th>
+              </tr>
+            </thead>
+            <tbody id="mainline-member-rows"></tbody>
+          </table>
+        </div>
+        <div class="pagination mainline-pagination">
+          <p id="mainline-member-page" aria-live="polite"></p>
+          <div class="page-actions">
+            <button id="mainline-member-previous" class="control" type="button">上一页</button>
+            <button id="mainline-member-next" class="control" type="button">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-inner" aria-labelledby="mainline-compare-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="mainline-compare-title" class="panel-title">个股走势对比</h2>
+            <p id="mainline-pair-note" class="panel-subtitle" aria-live="polite"></p>
+          </div>
+          <div class="filters">
+            <label>对照对象<select id="mainline-peer"></select></label>
+          </div>
+        </div>
+        <div id="mainline-legend" class="mainline-legend">
+          <span><i aria-hidden="true"></i><span id="mainline-anchor-label"></span></span>
+          <span><i aria-hidden="true"></i><span id="mainline-peer-label"></span></span>
+        </div>
+        <canvas id="mainline-chart" class="mainline-chart" role="img" aria-label="累计收益走势"></canvas>
+        <p id="mainline-chart-empty" class="mainline-empty" hidden>暂无可绘制的同日收益。</p>
+        <p class="panel-subtitle">个股与概念的 Pearson 相关系数剔除该股对概念收益的贡献。累计收益仅使用两者都有收益的交易日。</p>
+      </section>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+.review-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.review-overview-card { min-width: 0; }
+.review-overview-card .panel-title { display: block; margin-bottom: 6px; }
+.review-spotlight { min-width: 0; margin-block-end: 10px; }
+.review-spotlight .panel-heading { align-items: center; margin-block-end: 6px; }
+.review-spotlight .workspace-more { color: var(--accent); font-size: 12px; text-decoration: none; }
+.review-spotlight .workspace-more:hover { text-decoration: underline; }
+.review-environment-market { font-weight: 690; font-variant-numeric: tabular-nums; }
+.review-environment-market[data-sign="up"] { color: var(--up); }
+.review-environment-market[data-sign="down"] { color: var(--down); }
+.review-environment-followup { margin: 6px 0 3px; border-block-end: 1px solid var(--line); }
+.review-environment-followup > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  border-block-start: 1px solid var(--line);
+}
+.review-environment-followup dt { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.review-environment-followup dd { margin: 0; font-size: 14px; font-weight: 680; font-variant-numeric: tabular-nums; }
+.review-environment-followup dd small { color: var(--muted); font-size: 11px; margin-inline-start: 4px; font-weight: 400; }
+#review-daily-note {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 6px 8px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+#review-daily-note::placeholder { color: var(--muted); opacity: 1; }
+#review-daily-note:focus-visible { outline-offset: 1px; }
+#review-daily-note-status:not(:empty) { margin-block-start: 3px; }
+@media (max-width: 660px) {
+  .review-overview { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,167 @@
+#stock-lookup-view .lookup-name {
+  margin: 0 0 3px;
+  font-size: 23px;
+  line-height: 1.2;
+}
+#stock-lookup-view .relations-combobox input { width: min(57vw, 260px); }
+#stock-lookup-view .lookup-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+  align-items: start;
+}
+#stock-lookup-view .lookup-filters { flex-wrap: wrap; }
+#stock-lookup-view .lookup-filters input { width: 124px; }
+#stock-lookup-view .lookup-filters select { max-width: 112px; }
+#stock-lookup-view .lookup-list { min-width: 500px; }
+#stock-lookup-view .lookup-history-table { min-width: 450px; }
+#stock-lookup-view :is(.lookup-list, .lookup-history-table) th {
+  padding: 7px 8px;
+  background: var(--background);
+  color: var(--muted);
+}
+#stock-lookup-view :is(.lookup-list, .lookup-history-table) td { padding: 7px 8px; }
+#stock-lookup-view .lookup-list :is(th, td):not(:first-child) {
+  white-space: nowrap;
+  text-align: right;
+}
+#stock-lookup-view .lookup-history-table :is(th, td):nth-child(n+3) {
+  text-align: end;
+}
+#stock-lookup-view .lookup-history-table :is(th, td) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#stock-lookup-view .lookup-history-table .lookup-history-empty {
+  padding: 18px 8px;
+  text-align: center;
+  color: var(--muted);
+}
+#stock-lookup-view .lookup-list button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  padding: 0;
+  font-weight: 650;
+}
+#stock-lookup-view .lookup-list button:hover,
+#stock-lookup-view .lookup-list button:focus-visible,
+#stock-lookup-view .lookup-list th[aria-sort] button { color: var(--accent); }
+#stock-lookup-view .lookup-list button small {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+#stock-lookup-view .lookup-list th[aria-sort="ascending"] button::after { content: " ↑"; }
+#stock-lookup-view .lookup-list th[aria-sort="descending"] button::after { content: " ↓"; }
+#stock-lookup-view .lookup-list .is-selected td { background: var(--accent-soft); }
+#stock-lookup-view .lookup-list .is-selected td:first-child { box-shadow: inset 2px 0 var(--accent); }
+#stock-lookup-view .lookup-list .is-selected button { color: var(--accent); }
+#stock-lookup-view [data-sign="up"] { color: var(--up); }
+#stock-lookup-view [data-sign="down"] { color: var(--down); }
+#stock-lookup-view .lookup-detail { min-height: 130px; }
+#stock-lookup-view .lookup-detail-empty { color: var(--muted); padding-block: 18px; }
+#stock-lookup-view .lookup-quote {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+#stock-lookup-view .lookup-quote > div {
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--background);
+}
+#stock-lookup-view .lookup-quote dt { font-size: 11px; color: var(--muted); }
+#stock-lookup-view .lookup-quote dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#stock-lookup-view .lookup-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+#stock-lookup-view .lookup-tags span:not(:first-child) {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#stock-lookup-view #lookup-events { border-top: 1px solid var(--line); padding-top: 10px; }
+#stock-lookup-view #lookup-event-rows > p { margin-top: 5px; font-variant-numeric: tabular-nums; }
+#stock-lookup-view .lookup-history { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+#stock-lookup-view .lookup-limit-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+#stock-lookup-view .lookup-limit-summary button {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--text);
+  text-align: start;
+}
+#stock-lookup-view .lookup-limit-summary button:hover,
+#stock-lookup-view .lookup-limit-summary button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+#stock-lookup-view .lookup-limit-summary span { color: var(--muted); font-size: 11px; }
+#stock-lookup-view .lookup-limit-summary button[aria-pressed="true"] span { color: var(--text); }
+#stock-lookup-view .lookup-limit-summary strong {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#stock-lookup-view .lookup-history-forward {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 5px 0 8px;
+  border-block: 1px solid var(--line);
+}
+#stock-lookup-view .lookup-history-forward > div { padding: 5px 8px; }
+#stock-lookup-view .lookup-history-forward > div + div { border-inline-start: 1px solid var(--line); }
+#stock-lookup-view .lookup-history-forward dt { color: var(--muted); font-size: 11px; }
+#stock-lookup-view .lookup-history-forward dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#stock-lookup-view .lookup-history-forward small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+#stock-lookup-view .lookup-history-method { margin-block-start: 7px; }
+#stock-lookup-view #lookup-history-streak { margin: 0 0 8px; }
+#stock-lookup-view .lookup-history-pagination { padding-top: 7px; }
+#stock-lookup-view .lookup-history-pagination[hidden] { display: none; }
+.seal-orders-note { padding: 0 0 7px; }
+.detail-table .seal-column-group { background: var(--background); color: var(--accent); }
+.detail-table .seal-column { min-width: 90px; }
+@media (max-width: 1260px) {
+  #stock-lookup-view .lookup-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 440px) {
+  #stock-lookup-view .lookup-limit-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

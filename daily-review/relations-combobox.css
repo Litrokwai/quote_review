@@ -1,0 +1,92 @@
+.relations-combobox {
+  position: relative;
+  min-inline-size: 0;
+}
+.relations-combobox input[type="search"] {
+  width: 100%;
+  padding-inline-end: 34px;
+  text-overflow: ellipsis;
+}
+.relations-combobox input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+.relations-combobox-caret {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  width: 30px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.relations-combobox-caret::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.relations-combobox-caret[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.relations-combobox-popup {
+  position: fixed;
+  inset: auto;
+  z-index: 40;
+  margin: 0;
+  padding: 4px;
+  min-inline-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 20px #0005;
+}
+.relations-combobox-popup[hidden] {
+  display: none;
+}
+.relations-combobox-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 32px;
+  padding: 5px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.relations-combobox-option:hover,
+.relations-combobox-option.is-active {
+  background: var(--accent-soft);
+}
+.relations-combobox-option[aria-selected="true"],
+.relations-combobox-check {
+  color: var(--accent);
+}
+.relations-combobox-name {
+  overflow-wrap: anywhere;
+}
+.relations-combobox-code {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.relations-combobox-empty {
+  margin: 0;
+  padding: 9px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  .relations-combobox-option {
+    min-block-size: 42px;
+  }
+}

@@ -1,0 +1,145 @@
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-controls {
+  align-items: end;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-controls input {
+  width: clamp(125px, 18vw, 205px);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-caption {
+  color: var(--muted);
+  font-size: 11px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-value {
+  font-size: clamp(19px, 2.4vw, 25px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-period {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) :is(#concept-relations-input-status, #industry-relations-input-status):empty {
+  display: none;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-layout {
+  display: grid;
+  grid-template-columns: minmax(218px, .75fr) minmax(0, 1.8fr);
+  align-items: start;
+  gap: 10px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-charts {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table {
+  width: 100%;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table :is(th, td) {
+  padding-block: 6px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table th:nth-child(n+3),
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table td:nth-child(n+3) {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table button {
+  border: 0;
+  padding: 1px 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table button:hover,
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table button[aria-pressed="true"] {
+  color: var(--accent);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table tr.is-selected {
+  background: var(--accent-soft);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table tr.is-selected td:first-child {
+  box-shadow: inset 2px 0 var(--accent);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-chart-heading {
+  margin-bottom: 7px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-legend,
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-legend > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-legend {
+  gap: 6px 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-legend i {
+  width: 18px;
+  border-top: 2px solid var(--accent);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-legend .concept-relations-peer-line {
+  border-top: 2px dashed var(--amber);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-canvas {
+  --line: #34434a;
+
+  display: block;
+  width: 100%;
+  height: 222px;
+  border-radius: 5px;
+  background: var(--background);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-canvas-rolling {
+  height: 187px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-empty {
+  display: grid;
+  place-items: center;
+  min-height: 80px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 740px) {
+  :is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-canvas {
+    height: 182px;
+  }
+  :is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-canvas-rolling {
+    height: 168px;
+  }
+}
+
+:is(#factor-concepts-panel, #factor-industries-panel) .concept-relations-rank-table :is(th, td):first-child {
+  width: 40px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .relations-rank-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+:is(#factor-concepts-panel, #factor-industries-panel) .relations-rank-pagination :is(button, select) {
+  min-height: 30px;
+  padding-inline: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}

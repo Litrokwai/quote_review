@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.verification/
+.venv/
+.env*
+*.csv
+*.json
+*.png
+*.yml
+*.yaml
+*.ini
+*.log
+daily-market-review.html
+每日涨跌停复盘.html

@@ -1,0 +1,32 @@
+<section id="daily-mainlines" class="panel panel-inner" aria-labelledby="daily-mainlines-title">
+  <div class="panel-heading">
+    <div>
+      <h2 class="panel-title" id="daily-mainlines-title">每日主线</h2>
+      <p id="daily-mainlines-date" class="panel-subtitle"></p>
+    </div>
+    <div class="daily-mainlines-add">
+      <select id="daily-mainlines-other" aria-label="另选概念"></select>
+      <button id="daily-mainlines-add" type="button" class="control">加入清单</button>
+    </div>
+  </div>
+  <div class="table-scroll daily-mainlines-scroll" tabindex="0" role="region" aria-label="每日主线清单">
+    <table class="mainline-table daily-mainlines-table">
+      <thead>
+        <tr>
+          <th scope="col">选中</th>
+          <th scope="col">概念</th>
+          <th scope="col">涨停／跌停</th>
+          <th scope="col">当日封板覆盖率</th>
+          <th scope="col">当日收益</th>
+          <th scope="col">榜单封单额</th>
+          <th scope="col">近 5 日覆盖率</th>
+          <th scope="col">复盘备注</th>
+        </tr>
+      </thead>
+      <tbody id="daily-mainlines-rows"></tbody>
+    </table>
+  </div>
+  <p class="panel-subtitle">当天至少有 3 只收盘涨停的概念，按当日封板覆盖率取前 5。覆盖率按符合复盘口径且有成交的成分股计算，近 5 日按股票去重。封单额按涨停、跌停方向各自汇总榜单可用值。</p>
+  <p id="daily-mainlines-status" class="panel-subtitle" aria-live="polite"></p>
+</section>
+

@@ -1,0 +1,57 @@
+<section class="panel panel-inner reversal-panel reversal-performance" aria-labelledby="bottom-reversal-performance-title">
+  <div class="panel-heading">
+    <div>
+      <h2 class="panel-title" id="bottom-reversal-performance-title">历史回测</h2>
+      <p class="panel-subtitle" id="bottom-reversal-performance-note" role="status"></p>
+    </div>
+    <div class="filters" role="group" aria-label="底部反转历史回测区间">
+      <label for="bottom-reversal-date">截至交易日
+        <select id="bottom-reversal-date" aria-controls="bottom-reversal-performance-rows"></select>
+      </label>
+      <label for="bottom-reversal-window">回看窗口
+        <select id="bottom-reversal-window" aria-controls="bottom-reversal-performance-rows">
+          <option value="20">20 个交易日</option>
+          <option value="40">40 个交易日</option>
+          <option value="60" selected>60 个交易日</option>
+          <option value="100">100 个交易日</option>
+          <option value="all">全部可用交易日</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bottom-reversal-performance-title">
+    <table class="reversal-performance-table" aria-describedby="bottom-reversal-performance-method">
+      <thead>
+        <tr>
+          <th scope="col">持有期</th>
+          <th scope="col">有效样本</th>
+          <th scope="col">上涨比例</th>
+          <th scope="col">平均收益</th>
+          <th scope="col">收益中位数</th>
+          <th scope="col">同日全部涨停均值</th>
+          <th scope="col">相对同日涨停</th>
+        </tr>
+      </thead>
+      <tbody id="bottom-reversal-performance-rows"></tbody>
+    </table>
+  </div>
+  <p id="bottom-reversal-performance-method" class="panel-subtitle reversal-performance-method">按信号日收盘到 T+N 交易日收盘的复权价格计算收益，只计入截至所选交易日已到期且价格有效的样本。比较基准为同日全部收盘涨停股的平均收益，按每天入选股的有效样本数加权。表中相对值为两者之差，单位为百分点。</p>
+</section>
+<section class="panel panel-inner reversal-panel" aria-labelledby="bottom-reversal-title">
+  <div class="panel-heading">
+    <div>
+      <h2 class="panel-title" id="bottom-reversal-title">入选个股</h2>
+      <p class="panel-subtitle" id="bottom-reversal-status" aria-live="polite"></p>
+    </div>
+    <details class="reversal-method">
+      <summary>筛选口径</summary>
+      <p>收盘封涨停。昨日复权收盘位于此前 20 个交易日价格区间下部 35%（含昨日），且比区间最高价回撤至少 12%。今日复权收盘突破此前 5 个交易日最高价，成交量至少是这 5 天平均值的 1.3 倍。</p>
+    </details>
+  </div>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="底部反转涨停候选">
+    <table class="reversal-table">
+      <thead><tr><th scope="col">个股</th><th scope="col">行业</th><th scope="col">板数</th><th scope="col">首次封板</th><th scope="col">昨日区间位置</th><th scope="col">距前高回撤</th><th scope="col">突破前 5 日高点</th><th scope="col">成交量倍数</th></tr></thead>
+      <tbody id="bottom-reversal-rows"></tbody>
+    </table>
+  </div>
+</section>

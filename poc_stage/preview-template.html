@@ -1,0 +1,397 @@
+<section id="quote-poc" aria-labelledby="quote-poc-title">
+  <header class="quote-poc-header">
+    <h2 id="quote-poc-title">沪深主板涨跌停复盘</h2>
+    <p id="quote-poc-range" class="text-muted text-small tabular-nums"></p>
+  </header>
+  <div class="viz-controls">
+    <label class="form-label">
+      方向
+      <select id="quote-poc-direction" class="form-select">
+        <option value="up">涨停</option>
+        <option value="down">跌停</option>
+      </select>
+    </label>
+    <label class="form-label">
+      板数
+      <select id="quote-poc-group" class="form-select">
+        <option value="all">全部</option>
+        <option value="first">首板</option>
+        <option value="streak">连板</option>
+        <option value="3d2b">3 天 2 板</option>
+        <option value="4d3b">4 天 3 板</option>
+        <option value="5d3b">5 天 3 板</option>
+        <option value="5d4b">5 天 4 板</option>
+      </select>
+    </label>
+  </div>
+  <p id="quote-poc-samples" class="tabular-nums" aria-live="polite"></p>
+  <div class="table-responsive">
+    <table class="table table-sm" aria-label="板型与次日表现">
+      <thead>
+        <tr>
+          <th scope="col">板型</th>
+          <th scope="col" class="text-end">样本</th>
+          <th scope="col" class="text-end">次日收盘中位数</th>
+          <th scope="col" class="text-end">同向触板</th>
+          <th scope="col" class="text-end">同向封板</th>
+        </tr>
+      </thead>
+      <tbody id="quote-poc-patterns"></tbody>
+    </table>
+  </div>
+  <p class="text-muted text-small">收盘涨跌幅括号内为有效样本数。触板及封板列括号内为命中数／有效样本数。</p>
+
+  <section class="quote-poc-detail" aria-labelledby="quote-poc-stock-title">
+    <div class="viz-row quote-poc-detail-header">
+      <div>
+        <h3 id="quote-poc-stock-title">个股明细</h3>
+        <p id="quote-poc-detail-count" class="text-muted text-small tabular-nums" aria-live="polite"></p>
+      </div>
+      <label class="form-label">
+        事件日
+        <select id="quote-poc-date" class="form-select">
+          <option value="all">全部日期</option>
+        </select>
+      </label>
+    </div>
+    <div class="table-responsive">
+      <table id="quote-poc-events-table" class="table table-sm" aria-label="个股事件及次日涨跌幅">
+        <thead>
+          <tr>
+            <th scope="col">事件／次日</th>
+            <th scope="col">股票</th>
+            <th scope="col">板型／板数</th>
+            <th scope="col" class="text-end">次日开盘</th>
+            <th scope="col" class="text-end">最高</th>
+            <th scope="col" class="text-end">最低</th>
+            <th scope="col" class="text-end">收盘</th>
+            <th scope="col">同向</th>
+          </tr>
+        </thead>
+        <tbody id="quote-poc-events"></tbody>
+      </table>
+    </div>
+    <p id="quote-poc-empty" class="text-muted" hidden>当前条件下没有观察到事件。</p>
+    <nav id="quote-poc-page-nav" class="viz-row" aria-label="明细分页">
+      <button id="quote-poc-previous" class="btn btn-ghost" type="button">上一页</button>
+      <span id="quote-poc-page" class="text-small tabular-nums" aria-live="polite"></span>
+      <button id="quote-poc-next" class="btn btn-ghost" type="button">下一页</button>
+    </nav>
+  </section>
+</section>
+<style>
+  #quote-poc {
+    display: grid;
+    gap: calc(var(--font-size-base) * .5);
+  }
+  #quote-poc .quote-poc-header {
+    padding-inline-end: 90px;
+    display: grid;
+    gap: calc(var(--font-size-base) * .25);
+  }
+  #quote-poc .quote-poc-header + .viz-controls,
+  #quote-poc .quote-poc-detail {
+    margin-block-start: calc(var(--font-size-base) * .5);
+  }
+  #quote-poc .quote-poc-detail {
+    display: grid;
+    gap: calc(var(--font-size-base) * .5);
+  }
+  #quote-poc .quote-poc-detail-header {
+    align-items: end;
+    justify-content: space-between;
+  }
+  #quote-poc .quote-poc-detail-header h3 {
+    margin-block-end: calc(var(--font-size-base) * .25);
+  }
+  #quote-poc .quote-poc-cell-note {
+    display: block;
+  }
+  #quote-poc .quote-poc-share {
+    display: grid;
+    gap: calc(var(--font-size-base) * .15);
+    justify-items: end;
+  }
+  #quote-poc .quote-poc-share .progress {
+    inline-size: calc(var(--font-size-base) * 2.5);
+    block-size: 3px;
+  }
+  #quote-poc .quote-poc-share .progress-bar {
+    background: var(--viz-series-1);
+  }
+  #quote-poc [hidden] {
+    display: none;
+  }
+  @media (max-width: 420px) {
+    #quote-poc .quote-poc-header {
+      padding-inline-end: 0;
+    }
+  }
+</style>
+<script type="application/json" id="quote-poc-data">__QUOTE_POC_JSON__</script>
+<script>
+  (() => {
+    const root = document.getElementById("quote-poc");
+    const data = JSON.parse(document.getElementById("quote-poc-data").textContent);
+    const byId = (suffix) => root.querySelector("#quote-poc-" + suffix);
+    const directionSelect = byId("direction");
+    const groupSelect = byId("group");
+    const dateSelect = byId("date");
+    const patternBody = byId("patterns");
+    const eventBody = byId("events");
+    const previousButton = byId("previous");
+    const nextButton = byId("next");
+    const patterns = {
+      one_price: "一字板",
+      natural: "自然板",
+      resealed: "开板回封",
+      failed: "炸板",
+      unknown: "待判定"
+    };
+    const tagLabels = {
+      "3d2b": "3 天 2 板",
+      "4d3b": "4 天 3 板",
+      "5d3b": "5 天 3 板",
+      "5d4b": "5 天 4 板"
+    };
+    const pageSize = 8;
+    const numberText = new Intl.NumberFormat("zh-CN");
+    const rateText = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
+    const moveText = new Intl.NumberFormat("zh-CN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      signDisplay: "exceptZero"
+    });
+    const state = { direction: "up", group: "all", pattern: null, day: "all", page: 0 };
+    const events = data.events.slice().sort((left, right) => {
+      return right.date.localeCompare(left.date) || left.symbol.localeCompare(right.symbol);
+    });
+    const dates = new Set(events.map((event) => event.date));
+    const groupOptions = new Set(Array.from(groupSelect.options, (option) => option.value));
+    let filtered = [];
+
+    byId("range").textContent = data.start + " 至 " + data.end + " · " + data.sessions +
+      " 个交易日 · 次日行情截至 " + data.nextThrough;
+    for (const day of dates) {
+      dateSelect.add(new Option(day, day));
+    }
+
+    function count(value) {
+      return numberText.format(value);
+    }
+
+    function move(value) {
+      return Number.isFinite(value) ? moveText.format(value) + "%" : "—";
+    }
+
+    function rate(hits, valid) {
+      return valid ? rateText.format(hits / valid * 100) + "%" : "—";
+    }
+
+    function ratioFor(group, key) {
+      let hits = 0;
+      let valid = 0;
+      for (const event of group) {
+        if (typeof event[key] === "boolean") {
+          valid += 1;
+          if (event[key]) hits += 1;
+        }
+      }
+      return { hits, valid };
+    }
+
+    function median(values) {
+      if (!values.length) return null;
+      values.sort((left, right) => left - right);
+      const middle = Math.floor(values.length / 2);
+      return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+    }
+
+    function cell(row, value, className = "") {
+      const node = row.insertCell();
+      node.className = className;
+      node.textContent = value;
+      return node;
+    }
+
+    function note(node, value) {
+      const small = document.createElement("span");
+      small.className = "quote-poc-cell-note text-muted text-small";
+      small.textContent = value;
+      node.appendChild(small);
+    }
+
+    function ratioCell(row, stats) {
+      const node = cell(row, rate(stats.hits, stats.valid), "text-end text-nowrap tabular-nums");
+      note(node, "(" + count(stats.hits) + "/" + count(stats.valid) + ")");
+    }
+
+    function sampleCell(row, value, total) {
+      const node = cell(row, "", "text-end tabular-nums");
+      const layout = document.createElement("div");
+      layout.className = "quote-poc-share";
+      const label = document.createElement("span");
+      label.textContent = count(value);
+      layout.appendChild(label);
+      if (total) {
+        const track = document.createElement("div");
+        track.className = "progress";
+        track.setAttribute("aria-hidden", "true");
+        const bar = document.createElement("div");
+        bar.className = "progress-bar";
+        bar.style.width = (value / total * 100) + "%";
+        track.appendChild(bar);
+        layout.appendChild(track);
+      }
+      node.appendChild(layout);
+    }
+
+    function matchesGroup(event) {
+      if (state.group === "all") return true;
+      if (state.group === "first") return event.height === 1;
+      if (state.group === "streak") return event.height > 1;
+      return event.tags.includes(state.group);
+    }
+
+    function renderPatterns() {
+      const unknown = filtered.filter((event) => event.pattern === "unknown").length;
+      byId("samples").textContent = "已观察 " + count(filtered.length) + " 条事件 · 板型待判定 " +
+        count(unknown) + " 条" + (filtered.length ? "（" + rate(unknown, filtered.length) + "）" : "");
+      patternBody.replaceChildren();
+      for (const [identifier, label] of Object.entries(patterns)) {
+        const group = filtered.filter((event) => event.pattern === identifier);
+        const row = patternBody.insertRow();
+        const heading = document.createElement("th");
+        heading.scope = "row";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn-ghost text-nowrap";
+        button.textContent = label;
+        button.dataset.pattern = identifier;
+        button.setAttribute("aria-controls", "quote-poc-events-table");
+        button.setAttribute("aria-pressed", String(state.pattern === identifier));
+        button.disabled = !group.length;
+        heading.appendChild(button);
+        row.appendChild(heading);
+        sampleCell(row, group.length, filtered.length);
+        const closes = group.map((event) => event.nextClose).filter(Number.isFinite);
+        const closeCell = cell(row, move(median(closes)), "text-end text-nowrap tabular-nums");
+        note(closeCell, "(" + count(closes.length) + ")");
+        ratioCell(row, ratioFor(group, "nextTouched"));
+        ratioCell(row, ratioFor(group, "nextSealed"));
+      }
+    }
+
+    function detailRow(event) {
+      const row = eventBody.insertRow();
+      const dateCell = cell(row, event.date.slice(5), "text-nowrap tabular-nums");
+      note(dateCell, event.nextDate ? event.nextDate.slice(5) : "—");
+      const symbolCell = cell(row, event.symbol, "text-nowrap tabular-nums");
+      if (event.name) note(symbolCell, event.name);
+      const patternCell = cell(row, patterns[event.pattern], "text-nowrap");
+      const height = event.height === 1 ? "首板" : count(event.height) + " 板";
+      const tags = [height, ...event.tags.map((tag) => tagLabels[tag]).filter(Boolean)].join("／");
+      note(patternCell, tags + (event.sealed ? "" : " · 尝试失败"));
+      for (const key of ["nextOpen", "nextHigh", "nextLow", "nextClose"]) {
+        cell(row, move(event[key]), "text-end text-nowrap tabular-nums");
+      }
+      let result = "—";
+      if (event.nextSealed === true) result = "封板";
+      else if (event.nextTouched === true) result = "触板";
+      else if (event.nextTouched === false) result = "未触板";
+      cell(row, result, "text-nowrap");
+    }
+
+    function renderDetails() {
+      const matching = filtered.filter((event) => {
+        return (!state.pattern || event.pattern === state.pattern) &&
+          (state.day === "all" || event.date === state.day);
+      });
+      const pages = Math.ceil(matching.length / pageSize);
+      state.page = Math.min(state.page, Math.max(0, pages - 1));
+      byId("detail-count").textContent = (state.pattern ? patterns[state.pattern] : "全部板型") +
+        " · " + count(matching.length) + " 条事件";
+      for (const button of patternBody.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button.dataset.pattern === state.pattern));
+      }
+      byId("events-table").hidden = !matching.length;
+      byId("empty").hidden = Boolean(matching.length);
+      byId("page-nav").hidden = pages <= 1;
+      byId("page").textContent = count(state.page + 1) + " / " + count(pages);
+      previousButton.disabled = state.page === 0;
+      nextButton.disabled = state.page >= pages - 1;
+      eventBody.replaceChildren();
+      const first = state.page * pageSize;
+      for (const event of matching.slice(first, first + pageSize)) detailRow(event);
+    }
+
+    function renderSelection() {
+      directionSelect.value = state.direction;
+      groupSelect.value = state.group;
+      dateSelect.value = state.day;
+      filtered = events.filter((event) => event.direction === state.direction && matchesGroup(event));
+      if (state.pattern && !filtered.some((event) => event.pattern === state.pattern)) {
+        state.pattern = null;
+      }
+      renderPatterns();
+      renderDetails();
+    }
+
+    function restore(saved) {
+      const choices = saved?.modelContent || {};
+      state.direction = choices.direction === "down" ? "down" : "up";
+      state.group = groupOptions.has(choices.group) ? choices.group : "all";
+      state.pattern = Object.hasOwn(patterns, choices.pattern) ? choices.pattern : null;
+      state.day = dates.has(choices.day) ? choices.day : "all";
+      const page = saved?.privateContent?.page;
+      state.page = Number.isInteger(page) ? Math.max(0, page) : 0;
+      renderSelection();
+    }
+
+    function remember() {
+      window.openai?.setWidgetState?.({
+        modelContent: {
+          direction: state.direction,
+          group: state.group,
+          pattern: state.pattern,
+          day: state.day
+        },
+        privateContent: { page: state.page }
+      })?.catch(() => {});
+    }
+
+    for (const [input, key] of [[directionSelect, "direction"], [groupSelect, "group"]]) {
+      input.addEventListener("change", () => {
+        state[key] = input.value;
+        state.page = 0;
+        renderSelection();
+        remember();
+      });
+    }
+    dateSelect.addEventListener("change", () => {
+      state.day = dateSelect.value;
+      state.page = 0;
+      renderDetails();
+      remember();
+    });
+    patternBody.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-pattern]");
+      if (!button || button.disabled) return;
+      state.pattern = state.pattern === button.dataset.pattern ? null : button.dataset.pattern;
+      state.page = 0;
+      renderDetails();
+      remember();
+    });
+    for (const [button, step] of [[previousButton, -1], [nextButton, 1]]) {
+      button.addEventListener("click", () => {
+        state.page += step;
+        renderDetails();
+        remember();
+      });
+    }
+    window.addEventListener("openai:set_globals", (event) => {
+      if (event.detail?.globals?.widgetState) restore(event.detail.globals.widgetState);
+    });
+    restore(window.openai?.widgetState);
+  })();
+</script>

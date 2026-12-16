@@ -1,0 +1,30 @@
+<section id="stock-concept-attribution" class="panel panel-inner stock-concept-attribution-panel" aria-labelledby="stock-concept-attribution-title">
+  <div class="panel-heading">
+    <div>
+      <h2 id="stock-concept-attribution-title" class="panel-title">涨停股概念相似度</h2>
+      <p id="stock-concept-attribution-status" class="panel-subtitle" role="status"></p>
+    </div>
+    <div class="filters">
+      <label for="stock-concept-attribution-search">查找股票或概念
+        <input id="stock-concept-attribution-search" type="search" placeholder="输入代码或名称" aria-controls="stock-concept-attribution-rows">
+      </label>
+    </div>
+  </div>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="stock-concept-attribution-title">
+    <table class="stock-concept-attribution-table" aria-describedby="stock-concept-attribution-method">
+      <thead>
+        <tr>
+          <th scope="col">股票</th>
+          <th scope="col">相似度第 1</th>
+          <th scope="col">相似度第 2</th>
+          <th scope="col">相似度第 3</th>
+        </tr>
+      </thead>
+      <tbody id="stock-concept-attribution-rows"></tbody>
+    </table>
+  </div>
+  <details class="stock-concept-attribution-method">
+    <summary>计算口径</summary>
+    <p id="stock-concept-attribution-method" class="panel-subtitle">取截至所选交易日的近 60 个交易日的日收益率，比较当日收盘涨停股与其当日所属的财联社概念。每天按当日沪深主板概念成分计算，剔除该个股，其余至少 2 只有成交且收益与权重有效的成分股按前一交易日流通市值加权。至少配对 48 日且皮尔逊相关系数 ρ 为正的概念，按 ρ 从高到低取前三。</p>
+  </details>
+</section>

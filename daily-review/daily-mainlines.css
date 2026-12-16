@@ -1,0 +1,99 @@
+#daily-mainlines .panel-heading,
+#daily-mainlines .daily-mainlines-add {
+  align-items: end;
+}
+#daily-mainlines .daily-mainlines-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#daily-mainlines .daily-mainlines-add select {
+  max-inline-size: min(220px, 62vw);
+}
+#daily-mainlines .daily-mainlines-table {
+  min-width: 900px;
+}
+#daily-mainlines .daily-mainlines-table :is(th, td) {
+  padding: 6px 8px;
+}
+#daily-mainlines .daily-mainlines-table :is(th, td):nth-child(1) {
+  text-align: center;
+}
+#daily-mainlines .daily-mainlines-table :is(th, td):nth-child(2) {
+  text-align: start;
+}
+#daily-mainlines .daily-mainlines-table td:nth-child(8) {
+  text-align: start;
+}
+#daily-mainlines .daily-mainlines-table tr.is-selected {
+  background: var(--accent-soft);
+}
+#daily-mainlines .daily-mainlines-table input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+#daily-mainlines .daily-mainlines-note {
+  width: 100%;
+  min-width: 125px;
+  min-height: 28px;
+  padding: 4px 7px;
+  color: inherit;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+#daily-mainlines .daily-mainlines-note::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#daily-mainlines .daily-mainlines-note:focus-visible {
+  outline-offset: 1px;
+}
+#daily-mainlines .daily-mainlines-scroll {
+  margin-bottom: 8px;
+}
+#daily-mainlines-status:not(:empty) {
+  margin-top: 4px;
+}
+
+
+.daily-mainlines-overview {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--line);
+}
+.daily-mainlines-overview li + li {
+  border-block-start: 1px solid var(--line);
+}
+.daily-mainlines-overview .control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: start;
+}
+.daily-mainlines-overview .control strong {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.daily-mainlines-overview .panel-subtitle {
+  margin: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.daily-mainlines-overview .control:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.daily-mainlines-overview .control:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 480px) {
+  .daily-mainlines-overview .control { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .daily-mainlines-overview .panel-subtitle { text-align: start; }
+}

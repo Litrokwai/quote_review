@@ -1,0 +1,82 @@
+<section id="daily-limit-concepts" class="daily-limit-concepts" aria-labelledby="daily-limit-concepts-title">
+  <div class="panel panel-inner daily-limit-concepts-overview">
+    <div class="panel-heading">
+      <div>
+        <h2 class="panel-title" id="daily-limit-concepts-title">涨停股概念归因</h2>
+        <p class="panel-subtitle" id="daily-limit-concepts-status" role="status"></p>
+      </div>
+      <div class="filters">
+        <label for="daily-limit-concepts-scope">观察范围
+          <select id="daily-limit-concepts-scope" aria-controls="daily-limit-concepts-rank-rows daily-limit-concepts-stock-rows">
+            <option value="touched" selected>日中触及涨停</option>
+            <option value="sealed">收盘封涨停</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <dl class="daily-limit-concepts-metrics" aria-label="概念归因覆盖">
+      <div><dt>样本个股</dt><dd id="daily-limit-concepts-stock-count">—</dd></div>
+      <div><dt>有有效归因</dt><dd id="daily-limit-concepts-assigned-count">—</dd></div>
+      <div><dt>入榜概念</dt><dd id="daily-limit-concepts-concept-count">—</dd></div>
+    </dl>
+  </div>
+
+  <div class="daily-limit-concepts-layout">
+    <section class="panel panel-inner daily-limit-concepts-rank-panel" aria-labelledby="daily-limit-concepts-rank-title">
+      <div class="panel-heading">
+        <div>
+          <h3 class="panel-title" id="daily-limit-concepts-rank-title">概念排名</h3>
+          <p class="panel-subtitle">点击概念筛选个股。</p>
+        </div>
+      </div>
+      <div class="table-scroll daily-limit-concepts-rank-scroll" tabindex="0" role="region" aria-labelledby="daily-limit-concepts-rank-title">
+        <table class="daily-limit-concepts-rank" aria-describedby="daily-limit-concepts-rank-method">
+          <thead>
+            <tr>
+              <th scope="col">排名</th>
+              <th scope="col">概念</th>
+              <th scope="col">Top1 股数</th>
+              <th scope="col">Top10 股数</th>
+              <th scope="col">占样本</th>
+            </tr>
+          </thead>
+          <tbody id="daily-limit-concepts-rank-rows"></tbody>
+        </table>
+      </div>
+      <p class="panel-subtitle daily-limit-concepts-note" id="daily-limit-concepts-rank-method">占比＝该概念进入 Top10 的个股数 ÷ 当前范围的个股总数。同一股票可计入多个概念。</p>
+    </section>
+
+    <section class="panel panel-inner daily-limit-concepts-stock-panel" aria-labelledby="daily-limit-concepts-stock-title">
+      <div class="panel-heading">
+        <div>
+          <h3 class="panel-title" id="daily-limit-concepts-stock-title">个股归因</h3>
+          <p class="panel-subtitle" id="daily-limit-concepts-filter-summary" role="status"></p>
+        </div>
+        <div class="filters daily-limit-concepts-filters">
+          <label for="daily-limit-concepts-search">查找股票或概念
+            <input id="daily-limit-concepts-search" type="search" placeholder="输入代码或名称" aria-controls="daily-limit-concepts-stock-rows" autocomplete="off">
+          </label>
+          <button id="daily-limit-concepts-reset" class="control" type="button" aria-controls="daily-limit-concepts-stock-rows" hidden>清除筛选</button>
+        </div>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="daily-limit-concepts-stock-title">
+        <table class="daily-limit-concepts-stocks">
+          <thead>
+            <tr>
+              <th scope="col">股票</th>
+              <th scope="col" aria-sort="ascending">
+                <button id="daily-limit-concepts-sort-time" type="button" aria-label="涨停状态，按首次封板时间排序" aria-controls="daily-limit-concepts-stock-rows">涨停状态<span aria-hidden="true">↑</span></button>
+              </th>
+              <th scope="col">相关性 Top10</th>
+            </tr>
+          </thead>
+          <tbody id="daily-limit-concepts-stock-rows"></tbody>
+        </table>
+      </div>
+      <details class="daily-limit-concepts-method">
+        <summary>计算口径</summary>
+        <p class="panel-subtitle">按所选交易日的财联社概念归属，比较个股与该概念近 60 个交易日的日收益率。逐日剔除该个股，以前一交易日的流通市值加权其余有成交且收益与权重有效的沪深主板成分股，每日至少需两只。保留至少配对 48 日且 Pearson ρ 为正的概念，按 ρ 从高到低取前十。</p>
+      </details>
+    </section>
+  </div>
+</section>

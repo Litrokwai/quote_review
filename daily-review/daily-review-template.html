@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日复盘 · 涨跌停复盘</title>
+<style>
+:root {
+  color-scheme: dark;
+  --shell: #171e22;
+  --background: #14191d;
+  --surface: #1b2226;
+  --surface-raised: #232b30;
+  --text: #e7efef;
+  --muted: #a1b1ba;
+  --line: #2e383e;
+  --accent: #55d5df;
+  --accent-soft: #153239;
+  --up: #f48c91;
+  --up-soft: #39272d;
+  --down: #67cfaa;
+  --down-soft: #1c342f;
+  --amber: #e7bf7f;
+  --amber-soft: #342e24;
+  --radius: 12px;
+  font: 14px/1.55 Inter, "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: var(--background); }
+button, input, select { font: inherit; }
+button, select, .import-button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  white-space: nowrap; overflow: hidden; clip-path: inset(50%);
+}
+.skip-link {
+  position: fixed; z-index: 20; left: 12px; top: 12px; padding: 8px 12px;
+  color: var(--text); background: var(--accent-soft); border-radius: 6px;
+  transform: translateY(-150%);
+}
+.skip-link:focus { transform: none; }
+.workspace-layout {
+  display: grid; grid-template-columns: 184px minmax(0, 1fr); align-items: start; min-height: 100dvh;
+}
+.workspace-sidebar {
+  height: 100dvh; overflow-y: auto; position: sticky; top: 0; display: flex; flex-direction: column;
+  padding: 23px 12px 15px; background: var(--shell); border-inline-end: 1px solid var(--line);
+}
+.workspace-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand {
+  display: flex; align-items: center; gap: 9px; padding: 3px 9px;
+  color: var(--text); text-decoration: none; font-size: 19px; font-weight: 780; white-space: nowrap;
+}
+.brand-mark {
+  display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #31525b;
+  border-radius: 9px; color: var(--accent); background: var(--accent-soft);
+}
+.brand-mark { display: flex; align-items: flex-end; justify-content: center; gap: 3px; padding-bottom: 7px; }
+.brand-mark i { width: 3px; border-radius: 1px; background: currentColor; }
+.brand-mark i:nth-child(1) { height: 6px; }
+.brand-mark i:nth-child(2) { height: 10px; }
+.brand-mark i:nth-child(3) { height: 14px; }
+.workspace-icon { display: grid; place-items: center; width: 18px; height: 18px; font-size: 16px; flex: none; }
+.workspace-menu { display: none; }
+.workspace-nav { display: grid; gap: 13px; margin-top: 27px; }
+.workspace-group { display: grid; gap: 3px; }
+.workspace-group + .workspace-group { padding-top: 12px; border-top: 1px solid var(--line); }
+.workspace-group-label { padding: 0 9px 3px; color: var(--muted); font-size: 11px; }
+.workspace-link {
+  display: flex; align-items: center; gap: 9px; border-radius: 7px; color: var(--muted);
+  font-size: 13px; line-height: 1.3; font-weight: 560; text-decoration: none; padding: 8px 9px; min-height: 37px;
+}
+.workspace-link:hover { color: var(--text); background: var(--surface-raised); }
+.workspace-link[aria-current="page"] { background: var(--accent-soft); color: var(--text); font-weight: 730; }
+.workspace-link[aria-current="page"] .workspace-icon { color: var(--accent); }
+.workspace-scope {
+  margin: auto 8px 0; padding-top: 20px; color: var(--muted);
+  white-space: nowrap; font-size: 11px;
+}
+.workspace-scope::before {
+  content: ""; display: inline-block; vertical-align: .13em; margin-right: 6px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+}
+main { min-width: 0; width: 100%; padding: 24px clamp(17px, 1.7vw, 33px) 40px; }
+.top-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.data-range { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.import-control { position: relative; display: inline-flex; }
+.import-button {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+  border: 1px solid var(--line); border-radius: 30px; color: var(--muted); background: var(--surface);
+  font-size: 11px; font-weight: 620; white-space: nowrap;
+}
+.import-button:hover { color: var(--text); background: var(--surface-raised); }
+.import-control:focus-within .import-button { outline: 2px solid var(--accent); outline-offset: 2px; }
+.import-icon { font-size: 14px; line-height: 1; }
+.workspace-more { color: var(--muted); text-decoration: none; font-size: 12px; white-space: nowrap; }
+.workspace-more:hover { color: var(--accent); text-decoration: underline; }
+.review-spotlight {
+  background: radial-gradient(ellipse at top right, #f48c910d, transparent 55%), var(--surface);
+}
+.review-spotlight .panel-title::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px;
+  vertical-align: .14em; border-radius: 50%; background: var(--up);
+}
+.daily-nav {
+  display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px;
+  max-width: 100%; border: 1px solid var(--line); border-radius: 22px; background: var(--surface);
+}
+.daily-nav a {
+  color: var(--muted); border-radius: 18px; text-decoration: none; font-size: 12px;
+  font-weight: 620; line-height: 1.25; padding: 7px 11px; white-space: nowrap;
+}
+.daily-nav a:hover, .daily-nav a[aria-current="page"] { color: var(--text); background: var(--surface-raised); }
+.daily-nav a[aria-current="page"] { color: var(--accent); }
+.daily-meta-row { margin: -2px 0 15px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 9px 14px; }
+.daily-section-title {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px;
+  margin: 22px 0 10px; font-size: 18px; line-height: 1.35;
+}
+.daily-section-title small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.factor-tabpanel h1.panel-title, #lookup-title { font-size: clamp(21px, 2vw, 25px); line-height: 1.3; }
+@media (max-width: 760px) {
+  .workspace-layout { display: block; }
+  .workspace-sidebar { position: relative; height: auto; overflow: visible; padding: 10px 14px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  .brand { font-size: 17px; padding-inline: 2px; }
+  .brand-mark { height: 28px; width: 28px; }
+  .workspace-menu {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+    color: var(--text); font-weight: 650; font-size: 12px;
+  }
+  .workspace-nav { display: none; margin-top: 10px; gap: 8px; }
+  .workspace-brand:has(.workspace-menu[aria-expanded="true"]) + .workspace-nav { display: grid; }
+  .workspace-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-group + .workspace-group { padding-top: 7px; }
+  .workspace-group-label { grid-column: 1 / -1; padding-bottom: 1px; }
+  .workspace-link { min-height: 34px; font-size: 12px; }
+  .workspace-scope { display: none; }
+  main { padding-top: 17px; }
+}
+@media (max-width: 350px) {
+  .daily-nav a { padding-inline: 7px; }
+}
+.import-status {
+  margin: 0 0 15px; padding: 10px 14px; border-radius: 8px;
+  color: var(--accent); background: var(--accent-soft); font-size: 13px;
+}
+.import-status:empty { display: none; }
+.import-status.is-error, .import-status[data-state="error"] { color: var(--up); background: var(--up-soft); }
+.page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 16px; }
+.eyebrow { color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .05em; margin-bottom: 4px; }
+h1 { font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -.025em; line-height: 1.24; }
+.selected-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.selected-date { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+.status-pill {
+  font-size: 11px; font-weight: 700; border-radius: 20px; padding: 3px 8px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.status-pill:empty { display: none; }
+.status-pill.is-pending, .status-pill[data-state="pending"] { background: var(--amber-soft); color: var(--amber); }
+.date-control label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.date-controls { display: grid; grid-template-columns: 36px minmax(144px,auto) 36px; gap: 6px; align-items: center; }
+.control, select, input[type="search"] {
+  min-height: 36px; border: 1px solid var(--line); color: var(--text); background: var(--surface);
+  border-radius: 8px; padding: 6px 10px;
+}
+.control:hover:not(:disabled) { background: var(--surface-raised); border-color: #40565e; }
+.control:disabled { opacity: .42; }
+.step-button { padding: 0; font-size: 23px; line-height: 1; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 0 0 15px; }
+.kpi {
+  min-width: 0; min-height: 84px; display: flex; align-items: flex-start; gap: 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px;
+  
+}
+.kpi-icon {
+  flex: 0 0 35px; height: 35px; display: grid; place-items: center; border-radius: 9px;
+  font-size: 20px; font-weight: 650;
+}
+.kpi-icon.up { color: var(--up); background: var(--up-soft); }
+.kpi-icon.down { color: var(--down); background: var(--down-soft); }
+.kpi-name { font-weight: 700; font-size: 13px; white-space: nowrap; }
+.kpi-value { display: block; font-weight: 780; font-size: clamp(24px, 2.6vw, 31px); line-height: 1.16; margin: 3px 0 4px; font-variant-numeric: tabular-nums; }
+.kpi-detail { display: block; color: var(--muted); font-size: 11px; }
+.top-grid { display: grid; grid-template-columns: minmax(0,1.03fr) minmax(0,1fr); gap: 15px; align-items: stretch; margin-bottom: 15px; }
+.panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);  }
+.panel-inner { padding: 17px 18px; }
+.panel-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 9px 12px; margin-bottom: 13px; }
+.panel-title { font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+.panel-subtitle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.legend { display: flex; align-items: center; gap: 11px; color: var(--muted); margin-top: 4px; font-size: 12px; }
+.legend span { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
+.legend i { height: 8px; width: 8px; border-radius: 2px; display: inline-block; }
+.legend .up { background: #d76473; }
+.legend .down { background: #47a786; }
+.trend-scale { display: flex; flex-direction: column; justify-content: space-between; color: var(--muted); font-size: 10px; white-space: nowrap; text-align: right; padding: 0 0 17px; font-variant-numeric: tabular-nums; }
+.trend-layout { display: flex; gap: 8px; margin-top: 20px; align-items: stretch; }
+#trend-chart {
+  --bars-height: 140px;
+  position: relative; flex: 1; min-width: 0; display: flex; align-items: stretch;
+  padding: 0 2px; isolation: isolate;
+}
+#trend-chart::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--bars-height); z-index: -1;
+  background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 33.333%);
+  border-bottom: 1px solid var(--line);
+}
+.trend-day {
+  appearance: none; color: var(--muted); min-width: 0; flex: 1; padding: 0 2px;
+  border: 0; border-radius: 5px; background: transparent; text-align: center;
+}
+.trend-pair { height: var(--bars-height); display: flex; justify-content: center; align-items: flex-end; gap: 3px; }
+.trend-bar { width: 30%; max-width: 16px; border-radius: 3px 3px 0 0; display: block; }
+.trend-bar.up { background: #d76473; }
+.trend-bar.down { background: #47a786; }
+.trend-day .trend-label {
+  display: block; margin-top: 5px; padding: 2px 0; font-size: clamp(9px, .9vw, 11px);
+  font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.trend-day:hover, .trend-day.is-active { background: var(--accent-soft); }
+.trend-day.is-active .trend-label { color: var(--accent); font-weight: 750; }
+.trend-day.is-active .trend-bar.up { background: var(--up); }
+.trend-day.is-active .trend-bar.down { background: var(--down); }
+.trend-note { margin-top: 13px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; min-height: 18px; }
+.segmented { display: inline-flex; gap: 2px; background: var(--background); padding: 3px; border-radius: 20px; }
+.segmented button {
+  min-height: 28px; border: 0; border-radius: 17px; color: var(--muted); background: transparent;
+  padding: 3px 11px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.segmented button[aria-pressed="true"] { color: var(--text); background: var(--surface-raised); }
+.segmented button:first-child[aria-pressed="true"] { color: var(--up); }
+.segmented button:last-child[aria-pressed="true"] { color: var(--down); }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+th { color: var(--muted); font-weight: 650; font-size: 11.5px; white-space: nowrap; }
+td, th { border-bottom: 1px solid var(--line); padding: 7px 7px; }
+td { font-size: 12px; }
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; white-space: nowrap; }
+.pattern-table th:not(:first-child), .pattern-table td:not(:first-child) { text-align: right; }
+.pattern-table td { height: 35px; }
+.pattern-table tr:hover td { background: var(--surface-raised); }
+.pattern-button {
+  border: 0; background: transparent; font-weight: 680; color: var(--accent); border-radius: 4px;
+  padding: 2px 3px; text-align: left; white-space: nowrap;
+}
+.pattern-button:hover, .pattern-button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.pattern-count { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.pattern-track { width: 29px; height: 4px; display: inline-block; vertical-align: middle; overflow: hidden; border-radius: 5px; background: var(--surface-raised); }
+.pattern-fill { height: 100%; display: block; background: var(--accent); border-radius: inherit; }
+.metric-sample { color: var(--muted); font-size: 10px; white-space: nowrap; margin-left: 2px; }
+.coverage-note {
+  color: var(--amber); background: var(--amber-soft); border-radius: 6px; margin-top: 9px;
+  font-size: 11px; padding: 5px 8px; min-height: 26px;
+}
+.coverage-note:empty { display: none; }
+.detail-panel .panel-heading { align-items: flex-end; margin-bottom: 12px; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.filters label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.filters input, .filters select { min-height: 33px; font-size: 12px; }
+.filters input { width: 152px; }
+.detail-scroll { border-radius: 7px; }
+.detail-table { min-width: 1240px; }
+.detail-table th { background: var(--surface-raised); }
+.detail-table th, .detail-table td { padding: 7px 10px; }
+.detail-table thead tr:first-child th[colspan] {
+  padding-block: 5px; text-align: center; font-size: 11px; letter-spacing: .03em;
+}
+.detail-table thead .market-column-group { color: var(--accent); background: var(--accent-soft); }
+.detail-table thead .forward-column-group { color: #bbcad7; background: #23303b; }
+.detail-table .market-edge, .detail-table .forward-edge { border-left: 1px solid var(--line); }
+.detail-table td { vertical-align: middle; }
+.detail-table tr:hover td { background: var(--surface-raised); }
+.industry-cell { min-width: 96px; white-space: nowrap; }
+.market-number { font-weight: 600; }
+.missing-value { color: var(--muted); font-weight: 400; }
+@media (max-width: 1480px) {
+  .detail-table thead tr:first-child th:first-child, .detail-table tbody td:first-child:not(.empty-cell) {
+    position: sticky; left: 0; box-shadow: 3px 0 4px #10141670; z-index: 1;
+  }
+  .detail-table tbody td:first-child { background: var(--surface); }
+  .detail-table tbody tr:hover td:first-child { background: var(--surface-raised); }
+}
+.security-name, .security-code { display: block; }
+.security-name { font-size: 13px; font-weight: 730; }
+.security-code { color: var(--muted); font-size: 11px; letter-spacing: .02em; }
+.pattern-badge {
+  display: inline-block; padding: 3px 7px; font-size: 11px; font-weight: 690; white-space: nowrap;
+  border-radius: 6px; background: var(--surface-raised); color: var(--muted);
+}
+.pattern-badge.pattern-one_price { background: #273445; color: #acccfc; }
+.pattern-badge.pattern-natural { background: var(--down-soft); color: var(--down); }
+.pattern-badge.pattern-resealed { background: #342b46; color: #d6b9f8; }
+.pattern-badge.pattern-failed { background: var(--up-soft); color: var(--up); }
+.seal-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.board-label, .board-tags { display: block; }
+.board-tags { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.move-up { color: var(--up); font-weight: 730; }
+.move-down { color: var(--down); font-weight: 730; }
+.follow-status { color: var(--muted); font-size: 11.5px; }
+.empty-cell { height: 100px; text-align: center; color: var(--muted); }
+.pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 8px; }
+.pagination p { color: var(--muted); font-size: 12px; }
+.page-actions { display: flex; gap: 6px; }
+.page-actions button { min-height: 32px; font-size: 12px; }
+.footer { margin-top: 14px; color: var(--muted); font-size: 11px; }
+@media (max-width: 940px) {
+  .top-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  
+  main { padding-top: 19px; }
+  .page-heading { flex-wrap: wrap; align-items: flex-start; gap: 13px; margin-bottom: 16px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi { min-height: 99px; padding: 10px; gap: 8px; }
+  .kpi-icon { flex-basis: 27px; height: 27px; font-size: 15px; }
+  .kpi-name { font-size: 12px; }
+  .panel-inner { padding: 13px 12px; }
+  .filters { row-gap: 6px; }
+  .filters input { width: 125px; }
+  .trend-pair { gap: 2px; }
+  .trend-day { padding-inline: 0; }
+}
+@media (max-width: 400px) {
+  .trend-day:nth-child(even):not(.is-active) .trend-label { visibility: hidden; }
+  .panel-title { font-size: 15px; }
+  .pattern-table th, .pattern-table td { padding-inline: 3px; }
+  .pattern-table .metric-sample { display: block; }
+  .pattern-track { display: none; }
+}
+__FACTOR_STYLES__
+__LOOKUP_STYLES__
+__STOCK_SIMILARITY_STYLES__
+__STOCK_DRIVER_STYLES__
+__DAILY_LIMIT_CONCEPTS_STYLES__
+__REVERSAL_STYLES__
+__SELECTED_SIGNAL_STYLES__
+.review-stock-link { display: inline-block; text-align: start; padding: 0; border: 0; color: var(--accent); background: transparent; }
+.review-stock-link:hover .security-name { text-decoration: underline; }
+.mainline-table .review-stock-profile { color: var(--accent); font-size: 11px; display: block; margin-top: 3px; }
+
+__FEEDBACK_STYLES__
+__SENTIMENT_STYLES__
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div class="workspace-layout">
+<aside class="workspace-sidebar">
+  <div class="workspace-brand">
+    <a class="brand" href="#daily-review"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>每日复盘</a>
+    <button type="button" class="workspace-menu" id="workspace-menu" aria-expanded="false" aria-controls="workspace-nav"><span aria-hidden="true">☰</span>功能导航</button>
+  </div>
+  <nav class="workspace-nav" id="workspace-nav" aria-label="复盘功能">
+    <div class="workspace-group" role="group" aria-labelledby="workspace-group-0">
+      <div class="workspace-group-label" id="workspace-group-0">市场复盘</div>
+      <a class="workspace-link" href="#daily-review" data-workspace-link="daily-review" aria-current="page"><span class="workspace-icon" aria-hidden="true">◈</span>盘面总览</a>
+      <a class="workspace-link" href="#limit-detail" data-workspace-link="limit-detail"><span class="workspace-icon" aria-hidden="true">☷</span>涨跌停明细</a>
+      <a class="workspace-link" href="#stock-concept-similarity" data-workspace-link="stock-concept-similarity"><span class="workspace-icon" aria-hidden="true">◎</span>涨停概念归因</a>
+    </div>
+    <div class="workspace-group" role="group" aria-labelledby="workspace-group-1">
+      <div class="workspace-group-label" id="workspace-group-1">个股与信号</div>
+      <a class="workspace-link" href="#stock-lookup" data-workspace-link="stock-lookup"><span class="workspace-icon" aria-hidden="true">⌕</span>个股基本信息</a>
+      <a class="workspace-link" href="#stock-similarity" data-workspace-link="stock-similarity"><span class="workspace-icon" aria-hidden="true">∿</span>个股走势相似度</a>
+      <a class="workspace-link" href="#stock-driver" data-workspace-link="stock-driver"><span class="workspace-icon" aria-hidden="true">◎</span>个股行业与概念跟随</a>
+      <a class="workspace-link" href="#bottom-reversal" data-workspace-link="bottom-reversal"><span class="workspace-icon" aria-hidden="true">↗</span>底部反转＋涨停</a>
+      <a class="workspace-link" href="#signal-backtest" data-workspace-link="signal-backtest"><span class="workspace-icon" aria-hidden="true">◫</span>涨停信号回测</a>
+    </div>
+    <div class="workspace-group" role="group" aria-labelledby="workspace-group-2">
+      <div class="workspace-group-label" id="workspace-group-2">主线与因子</div>
+      <a class="workspace-link" href="#mainline" data-workspace-link="mainline"><span class="workspace-icon" aria-hidden="true">◎</span>涨停主线</a>
+      <a class="workspace-link" href="#limit-factor" data-workspace-link="limit-factor"><span class="workspace-icon" aria-hidden="true">◫</span>涨停因子</a>
+    </div>
+    <div class="workspace-group" role="group" aria-labelledby="workspace-group-3">
+      <div class="workspace-group-label" id="workspace-group-3">联动研究</div>
+      <a class="workspace-link" href="#concept-relations" data-workspace-link="concept-relations"><span class="workspace-icon" aria-hidden="true">⇄</span>概念相关性</a>
+      <a class="workspace-link" href="#industry-relations" data-workspace-link="industry-relations"><span class="workspace-icon" aria-hidden="true">⊞</span>行业相关性</a>
+      <a class="workspace-link" href="#industry-market" data-workspace-link="industry-market"><span class="workspace-icon" aria-hidden="true">∿</span>行业与大盘</a>
+    </div>
+  </nav>
+  <p class="workspace-scope">沪深主板 · 日线复盘</p>
+</aside>
+<main id="main-content" tabindex="-1">
+<section id="daily-review-view">
+  <section class="page-heading" aria-labelledby="page-title">
+    <div>
+      <h1 id="page-title">盘面总览</h1>
+      <div class="selected-meta"><time id="selected-date" class="selected-date"></time><span class="status-pill" id="session-status"></span></div>
+    </div>
+    <div class="date-control">
+      <label for="review-date">复盘日期</label>
+      <div class="date-controls">
+        <button id="previous-date" class="control step-button" type="button" aria-label="上一交易日">‹</button>
+        <select id="review-date"></select>
+        <button id="next-date" class="control step-button" type="button" aria-label="下一交易日">›</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="daily-meta-row">
+    <nav class="daily-nav" aria-label="单日复盘">
+      <a href="#daily-review" data-workspace-link="daily-review" aria-current="page">盘面总览</a>
+      <a href="#limit-detail" data-workspace-link="limit-detail">涨跌停明细</a>
+      <a href="#stock-concept-similarity" data-workspace-link="stock-concept-similarity">涨停概念归因</a>
+      <a href="#bottom-reversal" data-workspace-link="bottom-reversal">底部反转＋涨停</a>
+    </nav>
+    <div class="top-tools" id="daily-review-tools">
+      <span id="data-range" class="data-range"></span>
+      <div class="import-control">
+        <label class="import-button" for="load-csv"><span class="import-icon" aria-hidden="true">↑</span>导入复盘 CSV</label>
+        <input id="load-csv" class="sr-only" type="file" accept=".csv,text/csv">
+      </div>
+    </div>
+  </div>
+  <p id="import-status" class="import-status" aria-live="polite"></p>
+  <div data-daily-panel="daily-review">
+__SENTIMENT_VIEW__
+    <section class="panel panel-inner review-spotlight" aria-labelledby="review-mainlines-title">
+      <div class="panel-heading">
+        <h2 class="panel-title" id="review-mainlines-title">今日主线</h2>
+        <a class="workspace-more" id="review-more-mainlines" href="#mainline">完整主线榜 →</a>
+      </div>
+      <div id="review-mainline-summary"></div>
+    </section>
+    <h2 class="daily-section-title">交易日概况 <small>沪深主板</small></h2>
+
+  <section class="kpis" aria-label="当日涨跌停概览">
+    <article class="kpi"><span class="kpi-icon up" aria-hidden="true">↗</span><div><p class="kpi-name">涨停封板</p><strong class="kpi-value" id="up-sealed">—</strong><span class="kpi-detail" id="up-sealed-detail"></span></div></article>
+    <article class="kpi"><span class="kpi-icon down" aria-hidden="true">↘</span><div><p class="kpi-name">跌停封板</p><strong class="kpi-value" id="down-sealed">—</strong><span class="kpi-detail" id="down-sealed-detail"></span></div></article>
+    <article class="kpi"><span class="kpi-icon up" aria-hidden="true">↪</span><div><p class="kpi-name">涨停炸板</p><strong class="kpi-value" id="up-failed">—</strong><span class="kpi-detail" id="up-failed-detail"></span></div></article>
+    <article class="kpi"><span class="kpi-icon down" aria-hidden="true">↩</span><div><p class="kpi-name">跌停炸板</p><strong class="kpi-value" id="down-failed">—</strong><span class="kpi-detail" id="down-failed-detail"></span></div></article>
+  </section>
+
+__REVIEW_OVERVIEW__
+__FEEDBACK_VIEW__
+  </div>
+  <div data-daily-panel="stock-concept-similarity" hidden>
+__DAILY_LIMIT_CONCEPTS_VIEW__
+  </div>
+  <div data-daily-panel="signal-backtest" hidden>
+__SELECTED_SIGNAL_VIEW__
+  </div>
+  <div data-daily-panel="bottom-reversal" hidden>
+__REVERSAL_VIEW__
+  </div>
+  <div data-daily-panel="limit-detail" hidden>
+  <div class="top-grid">
+    <section class="panel panel-inner" aria-labelledby="trend-title">
+      <div class="panel-heading">
+        <div><h2 id="trend-title" class="panel-title">近期封板走势</h2><p class="panel-subtitle">收盘封板事件数</p></div>
+        <div class="legend" aria-label="图例"><span><i class="up"></i>涨停</span><span><i class="down"></i>跌停</span></div>
+      </div>
+      <div class="trend-layout">
+        <div id="trend-scale" class="trend-scale" aria-hidden="true"></div>
+        <div id="trend-chart" aria-label="按交易日查看涨跌停封板数"></div>
+      </div>
+      <p id="trend-note" class="trend-note"></p>
+    </section>
+    <section class="panel panel-inner" aria-labelledby="pattern-title">
+      <div class="panel-heading">
+        <div><h2 id="pattern-title" class="panel-title">板型分布与次日表现</h2><p class="panel-subtitle">点击板型筛选下方个股</p></div>
+        <div class="segmented" role="group" aria-label="触板方向">
+          <button id="direction-up" type="button" aria-pressed="true">涨停</button>
+          <button id="direction-down" type="button" aria-pressed="false">跌停</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="pattern-table">
+          <thead><tr><th scope="col">板型</th><th scope="col">样本数</th><th scope="col">次日收盘中位数</th><th scope="col">次日同向封板率</th></tr></thead>
+          <tbody id="pattern-rows"></tbody>
+        </table>
+      </div>
+      <p id="coverage-note" class="coverage-note"></p>
+    </section>
+  </div>
+
+  <section class="panel panel-inner detail-panel" aria-labelledby="detail-title">
+    <div class="panel-heading">
+      <div><h2 id="detail-title" class="panel-title">触板个股</h2><p class="panel-subtitle" id="detail-note" aria-live="polite"></p></div>
+      <div class="filters" role="group" aria-label="个股筛选">
+        <label>个股<input id="stock-filter" type="search" placeholder="代码或简称" autocomplete="off"></label>
+        <label>板数<select id="board-group"><option value="all">全部板数</option></select></label>
+        <label>板型<select id="pattern-filter"><option value="all">全部板型</option></select></label>
+      </div>
+    </div>
+    <p id="daily-seal-note" class="panel-subtitle seal-orders-note"></p>
+    <div class="table-scroll detail-scroll" tabindex="0" role="region" aria-label="个股复盘明细，可横向滚动">
+      <table class="detail-table">
+        <colgroup span="5"></colgroup>
+        <colgroup span="4"></colgroup>
+        <colgroup span="4"></colgroup>
+        <colgroup span="5"></colgroup>
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">证券</th>
+            <th scope="col" rowspan="2">申万一级行业</th>
+            <th scope="col" rowspan="2">板型</th>
+            <th scope="col" rowspan="2">板数与标签</th>
+            <th scope="col" rowspan="2">首次封板时间</th>
+            <th scope="colgroup" colspan="4" class="market-column-group">事件日行情</th>
+            <th scope="colgroup" colspan="4" class="seal-column-group">涨跌停榜单封单</th>
+            <th scope="colgroup" colspan="5" class="forward-column-group">次日表现</th>
+          </tr>
+          <tr>
+            <th scope="col" class="market-edge num">收盘价(元)</th>
+            <th scope="col" class="num">成交量</th>
+            <th scope="col" class="num">成交额</th>
+            <th scope="col" class="num">总市值</th>
+            <th scope="col" class="num seal-column">封单量</th>
+            <th scope="col" class="num seal-column">封单额</th>
+            <th scope="col" class="num seal-column">最大封单额</th>
+            <th scope="col" class="num seal-column">封单额／成交额</th>
+            <th scope="col" class="forward-edge num">开盘</th>
+            <th scope="col" class="num">最高</th>
+            <th scope="col" class="num">最低</th>
+            <th scope="col" class="num">收盘</th>
+            <th scope="col">同向</th>
+          </tr>
+        </thead>
+        <tbody id="detail-rows"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <p id="page-info" aria-live="polite"></p>
+      <div class="page-actions"><button id="page-previous" class="control" type="button">上一页</button><button id="page-next" class="control" type="button">下一页</button></div>
+    </div>
+  </section>
+  </div>
+  <p class="footer">行情来源：SQL Server 复盘数据</p>
+</section>
+__LOOKUP_VIEW__
+__STOCK_SIMILARITY_VIEW__
+__STOCK_DRIVER_VIEW__
+__FACTOR_VIEW__
+</main>
+</div>
+<script type="application/json" id="limit-factor-data">__FACTOR_DATA__</script>
+<script type="application/json" id="factor-backtest-data">__FACTOR_BACKTEST__</script>
+<script type="application/json" id="mainline-stocks-data">__MAINLINE_STOCKS__</script>
+<script type="application/json" id="mainline-eligible-members">__MAINLINE_ELIGIBLE__</script>
+<script type="application/json" id="limit-factor-concepts">__FACTOR_CONCEPTS__</script>
+<script type="application/json" id="concept-daily-returns">__CONCEPT_RETURNS__</script>
+<script type="application/json" id="industry-daily-returns">__INDUSTRY_RETURNS__</script>
+<script type="application/json" id="market-daily-returns">__MARKET_RETURNS__</script>
+<script type="application/json" id="market-breadth-data">__MARKET_BREADTH__</script>
+<script type="application/json" id="market-turnover-data">__MARKET_TURNOVER__</script>
+<script type="application/json" id="embedded-data">__EMBEDDED_DATA__</script>
+<script type="application/json" id="bottom-reversal-data">__REVERSAL_DATA__</script>
+<script type="application/json" id="selected-signals-data">__SELECTED_SIGNAL_DATA__</script>
+<script type="application/json" id="daily-limit-concepts-data">__DAILY_LIMIT_CONCEPTS_DATA__</script>
+<script type="application/json" id="stock-lookup-data">__LOOKUP_DATA__</script>
+<script type="application/json" id="stock-limit-history-data">__STOCK_LIMIT_HISTORY_DATA__</script>
+<script type="application/json" id="stock-similarity-data">__STOCK_SIMILARITY_DATA__</script>
+<script type="application/json" id="stock-similarity-bars-data">__STOCK_SIMILARITY_BARS__</script>
+<script type="application/json" id="stock-driver-data">__STOCK_DRIVER_DATA__</script>
+<script type="application/json" id="seal-orders-data">__SEAL_ORDERS_DATA__</script>
+<script>
+__DATA_LAYER__
+</script>
+<script>
+__UI_LAYER__
+</script>
+<script>
+__FACTOR_LAYER__
+</script>
+<script>
+__CONCEPT_MATH__
+</script>
+<script>
+__CONCEPT_LAYER__
+</script>
+<script>
+__MAINLINE_LAYER__
+</script>
+<script>
+(() => {
+  const dailyView = document.getElementById("daily-review-view");
+  const factorView = document.getElementById("factor-view");
+  const tabs = document.getElementById("factor-tabs");
+  const lookupView = document.getElementById("stock-lookup-view");
+  const similarityView = document.getElementById("stock-similarity-view");
+  const driverView = document.getElementById("stock-driver-view");
+  const dailyPanel = document.querySelectorAll("[data-daily-panel]");
+  const navigation = document.querySelectorAll("[data-workspace-link]");
+  const pageTitle = document.getElementById("page-title");
+  const menu = document.getElementById("workspace-menu");
+  const dailyTitles = {
+    "daily-review": "盘面总览",
+    "limit-detail": "涨跌停明细",
+    "stock-concept-similarity": "涨停概念归因",
+    "bottom-reversal": "底部反转＋涨停",
+    "signal-backtest": "涨停信号回测",
+  };
+  const factorRoutes = {
+    "limit-factor": ["factor-limit-tab", "主线与因子"],
+    "mainline": ["factor-mainline-tab", "主线与因子"],
+    "concept-relations": ["factor-concepts-tab", "联动研究"],
+    "industry-relations": ["factor-industries-tab", "联动研究"],
+    "industry-market": ["factor-market-tab", "联动研究"],
+  };
+  const groupLabel = document.getElementById("factor-group-label");
+  const stockTitles = {
+    "stock-lookup": "个股基本信息",
+    "stock-similarity": "个股走势相似度",
+    "stock-driver": "个股行业与概念跟随",
+  };
+  let activeRoute;
+
+  function renderRoute() {
+    const hash = window.location.hash.slice(1);
+    const route = Object.hasOwn(dailyTitles, hash) || Object.hasOwn(factorRoutes, hash) || Object.hasOwn(stockTitles, hash)
+      ? hash : "daily-review";
+    if (route === activeRoute) return false;
+    activeRoute = route;
+    const daily = Object.hasOwn(dailyTitles, route);
+    const factor = Object.hasOwn(factorRoutes, route);
+    dailyView.hidden = !daily;
+    factorView.hidden = !factor;
+    lookupView.hidden = route !== "stock-lookup";
+    similarityView.hidden = route !== "stock-similarity";
+    driverView.hidden = route !== "stock-driver";
+    for (const panel of dailyPanel) panel.hidden = panel.dataset.dailyPanel !== route;
+    for (const link of navigation) {
+      if (link.dataset.workspaceLink === route) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    menu.setAttribute("aria-expanded", "false");
+    let title = stockTitles[route];
+    if (daily) {
+      title = dailyTitles[route];
+      pageTitle.textContent = title;
+    }
+    if (factor) {
+      const [tabId, group] = factorRoutes[route];
+      groupLabel.textContent = group;
+      tabs.setAttribute("aria-label", group);
+      for (const [key, [id, tabGroup]] of Object.entries(factorRoutes)) {
+        const tab = document.getElementById(id);
+        tab.hidden = tabGroup !== group;
+        if (key === route) title = tab.textContent.trim();
+      }
+      const selectedTab = document.getElementById(tabId);
+      if (selectedTab.getAttribute("aria-selected") !== "true") selectedTab.click();
+    }
+    document.title = "每日复盘 · " + title;
+    return true;
+  }
+
+  function openRoute(route) {
+    if (window.location.hash !== "#" + route) window.location.hash = route;
+    if (renderRoute()) window.scrollTo(0, 0);
+  }
+
+  tabs.addEventListener("click", (event) => {
+    const button = event.target.closest('[role="tab"]');
+    if (!button) return;
+    const entry = Object.entries(factorRoutes).find(([, [tabId]]) => tabId === button.id);
+    if (entry) openRoute(entry[0]);
+  });
+  menu.addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+  });
+  document.getElementById("workspace-nav").addEventListener("click", (event) => {
+    if (event.target.closest("[data-workspace-link]")) menu.setAttribute("aria-expanded", "false");
+  });
+  document.querySelector(".skip-link").addEventListener("click", (event) => {
+    event.preventDefault();
+    document.getElementById("main-content").focus();
+  });
+  document.addEventListener("quote-review:open-stock", () => {
+    openRoute("stock-lookup");
+    window.scrollTo(0, 0);
+  });
+  document.addEventListener("quote-review:open-mainline", () => openRoute("mainline"));
+  document.addEventListener("quote-review:open-similarity", () => openRoute("stock-similarity"));
+  document.addEventListener("quote-review:open-driver", () => openRoute("stock-driver"));
+  document.getElementById("review-more-mainlines").addEventListener("click", () => {
+    const day = document.getElementById("review-date").value;
+    const mainlineDate = document.getElementById("mainline-date");
+    if (mainlineDate.value !== day && Array.from(mainlineDate.options).some((option) => option.value === day)) {
+      mainlineDate.value = day;
+      mainlineDate.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    if (renderRoute()) window.scrollTo(0, 0);
+  });
+  renderRoute();
+})();
+</script>
+</body>
+</html>

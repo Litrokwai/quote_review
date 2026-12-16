@@ -1,0 +1,42 @@
+.reversal-panel { margin-bottom: 12px; }
+.reversal-method { color: var(--muted); font-size: 12px; }
+.reversal-method summary { cursor: pointer; }
+.reversal-method summary:hover { color: var(--accent); }
+.reversal-method p {
+  margin-top: 5px;
+  padding: 6px 8px;
+  max-width: 480px;
+  border-inline-start: 2px solid var(--line);
+  background: var(--background);
+}
+.reversal-table { width: 100%; min-width: 660px; }
+.reversal-table td, .reversal-table th { padding: 6px 9px; }
+.reversal-table td:nth-child(n+3), .reversal-table th:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+.reversal-table .reversal-empty { color: var(--muted); }
+.reversal-performance .panel-heading { align-items: flex-end; }
+.reversal-performance-table { min-inline-size: 700px; }
+.reversal-performance-table :is(th, td) {
+  padding: 6px 9px;
+  text-align: end;
+  white-space: nowrap;
+}
+.reversal-performance-table :is(th, td):first-child { text-align: start; }
+.reversal-performance-table thead th { background: var(--surface-raised); }
+.reversal-performance-table th[scope="row"] { color: var(--text); }
+.reversal-performance-table tbody tr:last-child th { border-block-end: 0; }
+.reversal-performance-table [data-sign="up"] { color: var(--up); }
+.reversal-performance-table [data-sign="down"] { color: var(--down); }
+.reversal-performance-table :is(small, .reversal-empty) { color: var(--muted); }
+.reversal-performance-table small {
+  display: block;
+  margin-block-start: 1px;
+  font-size: 10px;
+}
+.reversal-performance-method { margin-block-start: 8px; }
+@media (max-width: 740px) {
+  .reversal-performance-table :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+  }
+  .reversal-performance-table tbody :is(th, td):first-child { background: var(--surface); }
+}

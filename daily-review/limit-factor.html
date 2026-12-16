@@ -1,0 +1,138 @@
+<section id="factor-view" class="factor-view" aria-label="因子分析" hidden>
+  <p class="eyebrow factor-group-label" id="factor-group-label">主线与因子</p>
+  <div id="factor-tabs" class="factor-tabs" role="tablist" aria-label="因子">
+    <button id="factor-limit-tab" type="button" role="tab" aria-controls="factor-limit-panel" aria-selected="true">涨停因子</button>
+    <button id="factor-mainline-tab" type="button" role="tab" aria-controls="factor-mainline-panel" aria-selected="false" tabindex="-1">涨停主线</button>
+    <button id="factor-concepts-tab" type="button" role="tab" aria-controls="factor-concepts-panel" aria-selected="false" tabindex="-1">概念相关性</button>
+    <button id="factor-industries-tab" type="button" role="tab" aria-controls="factor-industries-panel" aria-selected="false" tabindex="-1">行业相关性</button>
+    <button id="factor-market-tab" type="button" role="tab" aria-controls="factor-market-panel" aria-selected="false" tabindex="-1">行业与大盘</button>
+  </div>
+  <div id="factor-limit-panel" class="factor-tabpanel" role="tabpanel" aria-labelledby="factor-limit-tab">
+  <div class="panel panel-inner">
+    <div class="panel-heading factor-heading">
+      <div>
+        <h1 id="factor-title" class="panel-title">涨停因子</h1>
+        <p id="factor-range" class="panel-subtitle" aria-live="polite"></p>
+      </div>
+      <div class="filters factor-controls" role="group" aria-label="涨停因子统计区间">
+        <label>截至交易日
+          <select id="factor-date" aria-label="截至交易日"></select>
+        </label>
+        <label for="factor-window">回看窗口
+          <select id="factor-window">
+            <option value="5">5 个交易日</option>
+            <option value="10">10 个交易日</option>
+            <option value="20">20 个交易日</option>
+            <option value="40">40 个交易日</option>
+            <option value="60" selected>60 个交易日</option>
+            <option value="120">120 个交易日</option>
+            <option value="all">全部可用交易日</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <dl class="factor-metrics" aria-label="窗口合计">
+      <div><dt>触板个股</dt><dd id="factor-stock-count">—</dd><dd id="factor-stock-meta" class="factor-metric-meta"></dd></div>
+      <div><dt>触板记录</dt><dd id="factor-touch-count">—</dd><dd id="factor-touch-meta" class="factor-metric-meta"></dd></div>
+      <div><dt>收盘封板率</dt><dd id="factor-seal-rate">—</dd><dd id="factor-seal-meta" class="factor-metric-meta"></dd></div>
+      <div><dt>封板后 T+1 封板率</dt><dd id="factor-next-rate">—</dd><dd id="factor-next-meta" class="factor-metric-meta"></dd></div>
+    </dl>
+  </div>
+
+  <section class="panel panel-inner factor-performance" aria-labelledby="factor-performance-title">
+    <div class="panel-heading">
+      <div>
+        <h2 class="panel-title" id="factor-performance-title">因子表现</h2>
+        <p class="panel-subtitle" id="factor-performance-note" aria-live="polite"></p>
+      </div>
+      <div class="filters">
+        <label for="factor-cohort">样本类型
+          <select id="factor-cohort" aria-controls="factor-performance-rows">
+            <option value="sealed" selected>收盘封板</option>
+            <option value="first">首板封板</option>
+            <option value="continuous">连板封板</option>
+            <option value="failed">炸板</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="factor-performance-title">
+      <table class="factor-performance-table" aria-describedby="factor-performance-method">
+        <thead>
+          <tr>
+            <th scope="col">持有期</th>
+            <th scope="col">有效样本</th>
+            <th scope="col">上涨比例</th>
+            <th scope="col">平均收益</th>
+            <th scope="col">收益中位数</th>
+            <th scope="col">相对上证（平均）</th>
+          </tr>
+        </thead>
+        <tbody id="factor-performance-rows"></tbody>
+      </table>
+    </div>
+    <p class="panel-subtitle factor-method" id="factor-performance-method">按触板事件统计信号日复权收盘价至 T+N 交易日复权收盘价的收益，概念采用信号日归属。各持有期只统计截至交易日已到期且行情有效的样本。同一股票多次触板分别计入。相对上证为个股收益减同期上证综指收益的平均差值，单位为百分点。</p>
+  </section>
+
+  <div class="panel panel-inner factor-concepts" aria-labelledby="factor-concept-title">
+    <div class="panel-heading">
+      <div>
+        <h2 class="panel-title" id="factor-concept-title">涨停概念归属</h2>
+        <p class="panel-subtitle" id="factor-concept-source"></p>
+      </div>
+      <div class="filters">
+        <label>概念筛选
+          <select id="factor-concept" aria-controls="factor-rows">
+            <option value="">全部概念</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p id="factor-concept-note" class="panel-subtitle" aria-live="polite"></p>
+    <ul id="factor-concept-list" class="factor-concept-list" aria-label="按封板数列出的概念"></ul>
+  </div>
+
+  <div class="panel panel-inner factor-stocks">
+    <div class="panel-heading">
+      <div>
+        <h2 class="panel-title" id="factor-stock-title">个股涨停统计</h2>
+        <p class="panel-subtitle">点击表头排序，点击股票查看全部概念及触板记录</p>
+      </div>
+      <div class="filters">
+        <label>搜索股票
+          <input id="factor-search" type="search" placeholder="代码或简称">
+        </label>
+      </div>
+    </div>
+    <div class="table-scroll detail-scroll" tabindex="0" role="region" aria-labelledby="factor-stock-title">
+      <table class="factor-table">
+        <thead id="factor-sort">
+          <tr>
+            <th scope="col"><button type="button" data-sort="symbol">股票<span aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" data-sort="touches">触板日<span aria-hidden="true"></span></button></th>
+            <th scope="col" aria-sort="descending"><button type="button" data-sort="seals">封板日<span aria-hidden="true">↓</span></button></th>
+            <th scope="col"><button type="button" data-sort="sealRate">封板率<span aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" data-sort="firstSeals">首板封板<span aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" data-sort="nextRed">T+1 收红率<span aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" data-sort="nextSeal">T+1 封板率<span aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" data-sort="nextPremium">T+1 收盘 &gt;5%<span aria-hidden="true"></span></button></th>
+          </tr>
+        </thead>
+        <tbody id="factor-rows"></tbody>
+      </table>
+    </div>
+    <p class="panel-subtitle factor-method">首板封板为首板收封日／首板触板日。T+1 指标只统计窗口内已收封、且次日不晚于截至交易日的事件。每项指标按其有效样本计算。</p>
+    <div class="pagination">
+      <p id="factor-page-info" aria-live="polite"></p>
+      <div class="page-actions">
+        <button id="factor-page-previous" class="control" type="button">上一页</button>
+        <button id="factor-page-next" class="control" type="button">下一页</button>
+      </div>
+    </div>
+  </div>
+  </div>
+__MAINLINE_VIEW__
+__CONCEPT_VIEW__
+__INDUSTRY_VIEW__
+__MARKET_VIEW__
+</section>

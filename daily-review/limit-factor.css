@@ -1,0 +1,246 @@
+#factor-view:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+#factor-view .factor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+#factor-view .factor-tabs [role="tab"] {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 5px 5px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 650;
+}
+#factor-view .factor-tabs [role="tab"]:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+#factor-view .factor-tabs [aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+#factor-view .factor-tabpanel {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+#factor-view .factor-tabpanel[hidden] {
+  display: none;
+}
+#factor-view .factor-heading,
+#factor-view .factor-performance .panel-heading,
+#factor-view .factor-stocks .panel-heading {
+  align-items: flex-end;
+}
+#factor-view .factor-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-block-start: 1px solid var(--line);
+}
+#factor-view .factor-metrics > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 10px 0;
+}
+#factor-view .factor-metrics > div + div {
+  border-inline-start: 1px solid var(--line);
+}
+#factor-view .factor-metrics dt,
+#factor-view .factor-metrics .factor-metric-meta,
+#factor-view .factor-unit {
+  font-size: 11px;
+  color: var(--muted);
+}
+#factor-view .factor-metrics dd {
+  margin: 0;
+}
+#factor-view .factor-metrics dd:not(.factor-metric-meta) {
+  font-size: clamp(19px, 2.4vw, 25px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+#factor-view .factor-table,
+#factor-view .factor-event-table {
+  width: 100%;
+}
+#factor-view .factor-table th,
+#factor-view .factor-table td {
+  padding-block: 6px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+#factor-view .factor-table > thead th:not(:first-child),
+#factor-view .factor-table > tbody td:not(:first-child),
+#factor-view .factor-event-table th:nth-child(n+3),
+#factor-view .factor-event-table td:nth-child(n+3) {
+  text-align: right;
+}
+#factor-view .factor-table button {
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+#factor-view [data-sort] > span {
+  display: inline-block;
+  inline-size: 1em;
+  margin-inline-start: 2px;
+  color: var(--accent);
+}
+#factor-view th[aria-sort] > button,
+#factor-view .factor-stock-button:hover .security-name {
+  color: var(--accent);
+}
+#factor-view .factor-stock-button {
+  min-inline-size: 86px;
+}
+#factor-view .factor-unit {
+  display: block;
+  margin-top: 2px;
+}
+#factor-view .factor-method {
+  margin-block: 9px;
+}
+#factor-view .factor-performance-table {
+  min-inline-size: 510px;
+}
+#factor-view .factor-performance-table :is(th, td) {
+  padding: 6px 9px;
+  text-align: right;
+  white-space: nowrap;
+}
+#factor-view .factor-performance-table :is(th, td):first-child {
+  text-align: start;
+}
+#factor-view .factor-performance-table thead th {
+  background: var(--surface-raised);
+}
+#factor-view .factor-performance-table [scope="row"] {
+  color: var(--text);
+}
+#factor-view .factor-performance-table td[data-sign="up"] {
+  color: var(--up);
+}
+#factor-view .factor-performance-table td[data-sign="down"] {
+  color: var(--down);
+}
+#factor-view .factor-performance-table small {
+  margin-inline-start: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+#factor-view #factor-performance-note:empty {
+  display: none;
+}
+#factor-view .factor-performance .factor-method {
+  margin-block-end: 0;
+}
+#factor-view .factor-concepts .panel-heading {
+  margin-bottom: 7px;
+  align-items: flex-end;
+}
+#factor-view #factor-concept {
+  max-inline-size: min(240px, 57vw);
+}
+#factor-view .factor-concept-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 6px;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+#factor-view .factor-concept-list:empty {
+  display: none;
+}
+#factor-view .factor-concept-list .control {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 2px;
+  padding: 6px 8px;
+  text-align: start;
+}
+#factor-view .factor-concept-list [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+#factor-view .factor-concept-name {
+  font-weight: 650;
+}
+#factor-view .factor-concept-counts,
+#factor-view .factor-stock-concepts {
+  font-size: 11px;
+  color: var(--muted);
+}
+#factor-view .factor-stock-concepts {
+  display: block;
+  max-inline-size: 165px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#factor-view .factor-expanded-concepts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-block: 7px 10px;
+}
+#factor-view .factor-expanded .factor-concept-link {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 11px;
+}
+#factor-view .factor-expanded .factor-concept-link:hover,
+#factor-view .factor-expanded .factor-concept-link[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#factor-view .factor-expanded > td {
+  background: var(--background);
+  white-space: normal;
+}
+#factor-view .factor-expanded-title {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+#factor-view .factor-event-table {
+  margin-bottom: 4px;
+}
+#factor-view .factor-event-table th,
+#factor-view .factor-event-table td {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+@media (max-width: 680px) {
+  #factor-view .factor-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+  #factor-view .factor-metrics > div:nth-child(3) {
+    border-inline-start: 0;
+  }
+}
+@media (max-width: 560px) {
+  #factor-view .factor-performance-table :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+  }
+  #factor-view .factor-performance-table tbody :is(th, td):first-child {
+    background: var(--surface);
+  }
+}

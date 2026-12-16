@@ -1,0 +1,80 @@
+<div id="factor-market-panel" class="factor-tabpanel" role="tabpanel" aria-labelledby="factor-market-tab" hidden>
+  <section class="panel panel-inner" aria-labelledby="industry-market-title">
+    <div class="panel-heading industry-market-heading">
+      <div>
+        <h1 class="panel-title" id="industry-market-title">行业与大盘</h1>
+        <p class="panel-subtitle" id="industry-market-source"></p>
+      </div>
+      <div class="filters industry-market-controls" role="group" aria-label="行业与大盘比较条件">
+        <div class="industry-market-field">
+          <label for="industry-market-industry">观察行业</label>
+          <div class="relations-combobox"><input id="industry-market-industry" type="search" placeholder="名称或代码"></div>
+        </div>
+        <div class="industry-market-field">
+          <label for="industry-market-index">对照指数</label>
+          <div class="relations-combobox"><input id="industry-market-index" type="search" placeholder="名称或代码"></div>
+        </div>
+        <label>截至交易日<select id="industry-market-date"></select></label>
+        <label>回看窗口<select id="industry-market-window">
+          <option value="10">10 个交易日</option>
+          <option value="20" selected>20 个交易日</option>
+          <option value="60">60 个交易日</option>
+        </select></label>
+      </div>
+    </div>
+    <div class="industry-market-summary" aria-live="polite">
+      <div><span>Pearson 相关系数</span><strong id="industry-market-current">—</strong></div>
+      <div><span>同日有效收益</span><strong id="industry-market-sample">—</strong></div>
+      <div>
+        <p id="industry-market-range"></p>
+        <p class="panel-subtitle">相关系数使用完整回看窗口，至少 80% 的交易日须有两者收益。</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="industry-market-layout">
+    <section class="panel panel-inner" aria-labelledby="industry-market-rank-title">
+      <div class="panel-heading">
+        <div>
+          <h2 class="panel-title" id="industry-market-rank-title">大盘指数相关度</h2>
+          <p class="panel-subtitle" id="industry-market-rank-note"></p>
+        </div>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="industry-market-rank-title">
+        <table class="industry-market-rank">
+          <thead><tr><th scope="col">指数</th><th scope="col">Pearson</th><th scope="col">有效日</th></tr></thead>
+          <tbody id="industry-market-ranks"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="industry-market-charts">
+      <section class="panel panel-inner" aria-labelledby="industry-market-performance-title">
+        <div class="panel-heading industry-market-chart-heading">
+          <div>
+            <h2 class="panel-title" id="industry-market-performance-title">累计收益</h2>
+            <p class="panel-subtitle">按同日有效收益复利累计，缺值处断开。</p>
+          </div>
+          <div class="industry-market-legend">
+            <span><i aria-hidden="true"></i><span id="industry-market-industry-label"></span></span>
+            <span><i aria-hidden="true"></i><span id="industry-market-index-label"></span></span>
+          </div>
+        </div>
+        <canvas id="industry-market-performance" class="industry-market-canvas" role="img" aria-label="行业与指数累计收益"></canvas>
+        <p id="industry-market-performance-empty" class="industry-market-empty" hidden>暂无可绘制的同日收益。</p>
+        <p class="panel-subtitle" id="industry-market-performance-readout" hidden></p>
+      </section>
+      <section class="panel panel-inner" aria-labelledby="industry-market-rolling-title">
+        <div class="panel-heading industry-market-chart-heading">
+          <div>
+            <h2 class="panel-title" id="industry-market-rolling-title">滚动 Pearson 相关系数</h2>
+            <p class="panel-subtitle" id="industry-market-rolling-note"></p>
+          </div>
+        </div>
+        <canvas id="industry-market-rolling" class="industry-market-canvas industry-market-canvas-rolling" role="img" aria-label="行业与指数滚动相关"></canvas>
+        <p id="industry-market-rolling-empty" class="industry-market-empty" hidden>暂无达到有效样本门槛的滚动区间。</p>
+        <p class="panel-subtitle" id="industry-market-rolling-readout" hidden></p>
+      </section>
+    </div>
+  </div>
+</div>

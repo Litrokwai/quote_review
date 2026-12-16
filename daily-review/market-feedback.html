@@ -1,0 +1,30 @@
+<section class="panel panel-inner feedback-panel" aria-labelledby="feedback-title">
+  <div class="panel-heading">
+    <div>
+      <h2 class="panel-title" id="feedback-title">市场正负反馈</h2>
+      <p class="panel-subtitle" id="feedback-note"></p>
+    </div>
+    <label class="feedback-window" for="feedback-window">相关性回看
+      <select id="feedback-window">
+        <option value="10">10 个交易日</option>
+        <option value="20" selected>20 个交易日</option>
+        <option value="60">60 个交易日</option>
+      </select>
+    </label>
+  </div>
+  <dl class="feedback-metrics">
+    <div><dt>上涨／下跌比</dt><dd id="feedback-breadth-ratio">—</dd><dd class="panel-subtitle" id="feedback-breadth-detail"></dd></div>
+    <div><dt>涨停／跌停比</dt><dd id="feedback-limit-ratio">—</dd><dd class="panel-subtitle" id="feedback-limit-detail"></dd></div>
+    <div><dt>封板净反馈</dt><dd id="feedback-net">—</dd><dd class="panel-subtitle" id="feedback-net-detail"></dd></div>
+  </dl>
+  <details open>
+    <summary>与大盘指数的同日联动</summary>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="市场反馈与指数相关性">
+      <table class="feedback-table">
+        <thead><tr><th scope="col">指数</th><th scope="col">当日涨跌幅</th><th scope="col">与封板净反馈 ρ</th><th scope="col">与涨跌广度 ρ</th></tr></thead>
+        <tbody id="feedback-index-rows"></tbody>
+      </table>
+    </div>
+    <p class="panel-subtitle">Pearson 按同交易日配对，每项至少 10 个有效样本。封板净反馈 =（涨停封板 − 跌停封板）÷ 两者之和。涨跌广度 =（上涨 − 下跌）÷ 两者之和。</p>
+  </details>
+</section>

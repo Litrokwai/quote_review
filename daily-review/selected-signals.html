@@ -1,0 +1,58 @@
+<section id="selected-signals" class="selected-signals" aria-label="涨停信号回测">
+  <div class="selected-signals-tabs" id="selected-signals-tabs" role="tablist" aria-label="筛选信号">
+    <button type="button" id="selected-signals-breakout" role="tab" data-signal="breakout" aria-selected="true" aria-controls="selected-signals-panel">放量突破前高</button>
+    <button type="button" id="selected-signals-seal" role="tab" data-signal="seal" aria-selected="false" aria-controls="selected-signals-panel" tabindex="-1">强封单</button>
+    <button type="button" id="selected-signals-industry" role="tab" data-signal="industry" aria-selected="false" aria-controls="selected-signals-panel" tabindex="-1">相对行业强势＋涨停</button>
+  </div>
+  <div id="selected-signals-panel" role="tabpanel" aria-labelledby="selected-signals-breakout">
+    <section class="panel panel-inner selected-signals-card" aria-labelledby="selected-signals-performance-title">
+      <div class="panel-heading">
+        <div>
+          <h2 class="panel-title" id="selected-signals-performance-title">历史回测</h2>
+          <p class="panel-subtitle" id="selected-signals-coverage" role="status"></p>
+        </div>
+        <div class="filters" role="group" aria-label="回测区间">
+          <label for="selected-signals-date">截至交易日
+            <select id="selected-signals-date" aria-controls="selected-signals-rows selected-signals-daily-rows"></select>
+          </label>
+          <label for="selected-signals-window">回看窗口
+            <select id="selected-signals-window" aria-controls="selected-signals-rows">
+              <option value="20">20 个交易日</option>
+              <option value="40">40 个交易日</option>
+              <option value="60" selected>60 个交易日</option>
+              <option value="100">100 个交易日</option>
+              <option value="all">全部可用交易日</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="selected-signals-session" class="table-scroll selected-signals-session" tabindex="0" role="region" aria-label="上午与下午的封单强度" hidden>
+        <table class="selected-signals-table selected-signals-session-table">
+          <thead><tr><th scope="col">首次封板时段</th><th scope="col">有效封单</th><th scope="col">强封单</th><th scope="col">强封占比</th><th scope="col">封单比中位数</th></tr></thead>
+          <tbody id="selected-signals-session-rows"></tbody>
+        </table>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="selected-signals-performance-title">
+        <table class="selected-signals-table" aria-describedby="selected-signals-method">
+          <thead id="selected-signals-columns"></thead>
+          <tbody id="selected-signals-rows"></tbody>
+        </table>
+      </div>
+      <p class="panel-subtitle selected-signals-method" id="selected-signals-method"></p>
+    </section>
+    <section class="panel panel-inner selected-signals-card" aria-labelledby="selected-signals-daily-title">
+      <div class="panel-heading">
+        <div>
+          <h2 class="panel-title" id="selected-signals-daily-title">当日入选</h2>
+          <p class="panel-subtitle" id="selected-signals-daily-note" role="status"></p>
+        </div>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="selected-signals-daily-title">
+        <table class="selected-signals-table selected-signals-daily-table">
+          <thead id="selected-signals-daily-columns"></thead>
+          <tbody id="selected-signals-daily-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>

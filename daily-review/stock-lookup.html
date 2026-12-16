@@ -1,0 +1,102 @@
+<section id="stock-lookup-view" hidden aria-labelledby="lookup-title">
+  <section class="panel panel-inner">
+    <div class="panel-heading">
+      <div><h1 class="panel-title" id="lookup-title">个股基本信息</h1><p id="lookup-status" class="panel-subtitle" aria-live="polite"></p></div>
+      <div class="filters" role="group" aria-label="个股查询条件">
+        <div><label for="lookup-symbol">跳转个股</label><div class="relations-combobox"><input id="lookup-symbol" type="search" placeholder="输入股票代码、简称或拼音"></div></div>
+        <label>复盘日期<select id="lookup-date"></select></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="lookup-layout">
+    <section class="panel panel-inner" aria-labelledby="lookup-list-title">
+      <div class="panel-heading">
+        <h2 id="lookup-list-title" class="panel-title">股票列表</h2>
+        <div class="filters lookup-filters">
+          <label>筛选股票<input id="lookup-filter" type="search" placeholder="代码、简称或拼音" autocomplete="off"></label>
+          <label>申万一级<select id="lookup-industry"></select></label>
+          <label>触板情况
+            <select id="lookup-limit">
+              <option value="">全部</option><option value="up">触及涨停</option><option value="down">触及跌停</option>
+              <option value="sealed-up">收盘涨停</option><option value="sealed-down">收盘跌停</option><option value="regular">未触板</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="股票行情表">
+        <table class="lookup-list">
+          <thead id="lookup-list-sort"><tr>
+            <th scope="col"><button type="button" data-sort="symbol">股票</button></th><th scope="col">行业</th><th scope="col">收盘</th>
+            <th scope="col"><button type="button" data-sort="return">涨跌幅</button></th>
+            <th scope="col"><button type="button" data-sort="amount">成交额</button></th>
+            <th scope="col"><button type="button" data-sort="cap">总市值</button></th>
+          </tr></thead>
+          <tbody id="lookup-list-rows"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <p id="lookup-page-info" aria-live="polite"></p>
+        <div class="page-actions"><button class="control" id="lookup-prev" type="button">上一页</button><button class="control" id="lookup-next" type="button">下一页</button></div>
+      </div>
+    </section>
+
+    <section class="panel panel-inner lookup-detail" aria-label="个股详情">
+      <p id="lookup-detail-empty" class="lookup-detail-empty">点击股票名称查看详情</p>
+      <div id="lookup-profile" hidden>
+        <h2 id="lookup-name" class="lookup-name" tabindex="-1"></h2>
+        <p id="lookup-basic" class="panel-subtitle"></p>
+        <button class="control" id="lookup-open-similarity" type="button">查看走势相似股</button>
+        <button class="control" id="lookup-open-driver" type="button">查看行业与概念跟随</button>
+        <dl id="lookup-quote" class="lookup-quote"></dl>
+        <p id="lookup-concepts" class="lookup-tags"></p>
+        <section id="lookup-events" hidden aria-labelledby="lookup-events-title">
+          <h2 id="lookup-events-title" class="panel-title">当日触板记录</h2>
+          <div id="lookup-event-rows"></div>
+        </section>
+        <section class="lookup-history" aria-labelledby="lookup-history-title">
+          <div class="panel-heading">
+            <h2 id="lookup-history-title" class="panel-title">涨停表现</h2>
+            <p id="lookup-period" class="panel-subtitle"></p>
+          </div>
+          <div class="lookup-limit-summary" id="lookup-limit-summary" role="group" aria-label="筛选触板结果">
+            <button type="button" data-history-filter="up" aria-pressed="false" aria-controls="lookup-history-rows">
+              <span>收盘涨停</span><strong id="lookup-limit-up-count" data-sign="up">—</strong>
+            </button>
+            <button type="button" data-history-filter="up-failed" aria-pressed="false" aria-controls="lookup-history-rows">
+              <span>涨停炸板</span><strong id="lookup-limit-up-failed-count">—</strong>
+            </button>
+            <button type="button" data-history-filter="down" aria-pressed="false" aria-controls="lookup-history-rows">
+              <span>收盘跌停</span><strong id="lookup-limit-down-count" data-sign="down">—</strong>
+            </button>
+            <button type="button" data-history-filter="down-failed" aria-pressed="false" aria-controls="lookup-history-rows">
+              <span>跌停炸板</span><strong id="lookup-limit-down-failed-count">—</strong>
+            </button>
+          </div>
+          <p class="panel-subtitle lookup-history-selection" id="lookup-history-selection" role="status"></p>
+          <dl class="lookup-history-forward" aria-label="当前筛选的各期平均收益">
+            <div><dt>T+1 平均收益</dt><dd id="lookup-history-t1"></dd></div>
+            <div><dt>T+3 平均收益</dt><dd id="lookup-history-t3"></dd></div>
+            <div><dt>T+5 平均收益</dt><dd id="lookup-history-t5"></dd></div>
+          </dl>
+          <p id="lookup-history-streak" class="panel-subtitle" hidden></p>
+          <div class="table-scroll" role="region" aria-labelledby="lookup-history-title" tabindex="0">
+            <table class="lookup-history-table">
+              <thead><tr><th scope="col">交易日</th><th scope="col">触板结果</th><th scope="col">连板</th><th scope="col">当日涨跌幅</th>
+                <th scope="col">T+1</th><th scope="col">T+3</th><th scope="col">T+5</th></tr></thead>
+              <tbody id="lookup-history-rows"></tbody>
+            </table>
+          </div>
+          <p class="panel-subtitle lookup-history-method">T+N 为触板当日收盘至后续第 N 个交易日收盘的复权收益，仅统计截至所选复盘日已到期且有行情的记录。</p>
+          <div class="pagination lookup-history-pagination" id="lookup-history-pagination" role="group" aria-label="涨跌停明细分页" hidden>
+            <p id="lookup-history-page" role="status"></p>
+            <div class="page-actions">
+              <button class="control" id="lookup-history-prev" type="button" aria-controls="lookup-history-rows">上一页</button>
+              <button class="control" id="lookup-history-next" type="button" aria-controls="lookup-history-rows">下一页</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</section>

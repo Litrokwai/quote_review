@@ -1,0 +1,162 @@
+<section id="stock-driver-view" class="stock-driver" hidden aria-labelledby="stock-driver-title">
+  <section class="panel panel-inner stock-driver-settings" aria-labelledby="stock-driver-title">
+    <div class="panel-heading">
+      <h1 id="stock-driver-title" class="panel-title">个股行业与概念跟随</h1>
+    </div>
+    <div class="filters stock-driver-filters" role="group" aria-label="个股跟随分析设置">
+      <div>
+        <label for="stock-driver-stock">观察个股</label>
+        <div class="relations-combobox"><input id="stock-driver-stock" type="search" placeholder="代码、简称或拼音" autocomplete="off"></div>
+      </div>
+      <label for="stock-driver-date">截至交易日
+        <select id="stock-driver-date"></select>
+      </label>
+      <label for="stock-driver-window">回看窗口
+        <select id="stock-driver-window">
+          <option value="20">20 个交易日</option>
+          <option value="60" selected>60 个交易日</option>
+          <option value="120">120 个交易日</option>
+        </select>
+      </label>
+      <label for="stock-driver-level">对照行业
+        <select id="stock-driver-level">
+          <option value="auto" selected>自动选择</option>
+          <option value="1">申万一级</option>
+          <option value="2">申万二级</option>
+          <option value="3">申万三级</option>
+        </select>
+      </label>
+    </div>
+    <p class="panel-subtitle" id="stock-driver-status" role="status"></p>
+    <div class="stock-driver-summary" aria-live="polite">
+      <div>
+        <p class="stock-driver-summary-label">跟随判断</p>
+        <p id="stock-driver-verdict">—</p>
+      </div>
+      <ul id="stock-driver-evidence" aria-label="判断依据"></ul>
+    </div>
+    <section id="stock-driver-periods" hidden>
+      <div class="panel-heading">
+        <h2 class="panel-title">多周期表现</h2>
+        <span class="panel-subtitle" id="stock-driver-period-context"></span>
+      </div>
+      <div class="table-scroll" tabindex="0">
+        <table class="stock-driver-table" aria-label="个股多周期表现">
+          <thead><tr id="stock-driver-period-header"></tr></thead>
+          <tbody id="stock-driver-period-body"></tbody>
+        </table>
+      </div>
+      <p class="panel-subtitle" id="stock-driver-period-note"></p>
+    </section>
+  </section>
+
+  <section class="panel panel-inner stock-driver-market" id="stock-driver-market" aria-labelledby="stock-driver-market-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="stock-driver-market-title" class="panel-title">全市场跟随筛选</h2>
+        <p class="panel-subtitle">沪深主板样本沿用上方的截至交易日、回看窗口和对照行业设置。</p>
+      </div>
+      <div class="filters stock-driver-market-filters" role="group" aria-label="全市场跟随筛选条件">
+        <label for="stock-driver-market-search">股票名称或代码
+          <input type="search" id="stock-driver-market-search" placeholder="输入简称或代码" aria-controls="stock-driver-market-rows" autocomplete="off">
+        </label>
+      </div>
+    </div>
+    <div id="stock-driver-market-verdict">
+      <div class="driver-level" role="group" aria-label="一级分类"><span>一级分类</span><div id="stock-driver-primary"></div></div>
+      <div class="driver-level" role="group" aria-label="二级分类" hidden><span>二级分类</span><div id="stock-driver-secondary"></div></div>
+    </div>
+    <p class="panel-subtitle stock-driver-market-status" id="stock-driver-market-status" role="status"></p>
+    <div class="table-scroll" role="region" tabindex="0" aria-labelledby="stock-driver-market-title">
+      <table class="stock-driver-table stock-driver-market-table">
+        <thead>
+          <tr>
+            <th scope="col">股票</th><th scope="col">跟随结论</th><th scope="col">对照行业</th><th scope="col">比较概念</th>
+            <th scope="col">个股与行业 ρ</th><th scope="col">个股与概念 ρ</th><th scope="col">控制行业后 ρ</th><th scope="col">共同有效日</th>
+          </tr>
+        </thead>
+        <tbody id="stock-driver-market-rows"></tbody>
+      </table>
+    </div>
+    <div class="pagination stock-driver-market-pagination" role="group" aria-label="全市场跟随筛选分页">
+      <p id="stock-driver-market-page" role="status"></p>
+      <div class="page-actions">
+        <button type="button" class="control" id="stock-driver-market-prev" aria-controls="stock-driver-market-rows" disabled>上一页</button>
+        <button type="button" class="control" id="stock-driver-market-next" aria-controls="stock-driver-market-rows" disabled>下一页</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="stock-driver-tables">
+    <section class="panel panel-inner" aria-labelledby="stock-driver-industry-title">
+      <div class="panel-heading"><h2 id="stock-driver-industry-title" class="panel-title">申万行业相关性</h2></div>
+      <div class="table-scroll" role="region" tabindex="0" aria-labelledby="stock-driver-industry-title">
+        <table class="stock-driver-table stock-driver-industry-table">
+          <thead>
+            <tr><th scope="col">行业层级</th><th scope="col">申万行业</th><th scope="col">相关系数</th><th scope="col">有效日</th><th scope="col">比较</th></tr>
+          </thead>
+          <tbody id="stock-driver-industry-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel panel-inner" aria-labelledby="stock-driver-concept-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="stock-driver-concept-title" class="panel-title">财联社概念跟随</h2>
+          <p class="panel-subtitle">点击概念可在下方对照走势。</p>
+        </div>
+      </div>
+      <div class="table-scroll" role="region" tabindex="0" aria-labelledby="stock-driver-concept-title">
+        <table class="stock-driver-table stock-driver-concept-table">
+          <thead>
+            <tr>
+              <th scope="col">排名</th><th scope="col">财联社概念</th><th scope="col">个股与概念 ρ</th>
+              <th scope="col">个股与行业 ρ</th><th scope="col">控制行业后 ρ</th><th scope="col">有效日</th>
+            </tr>
+          </thead>
+          <tbody id="stock-driver-concept-rows"></tbody>
+        </table>
+      </div>
+      <p class="panel-subtitle stock-driver-table-note">同一行的三个系数使用相同的有效交易日。</p>
+    </section>
+  </div>
+
+  <section class="panel panel-inner stock-driver-charts" aria-labelledby="stock-driver-chart-title">
+    <div class="panel-heading">
+      <div>
+        <h2 id="stock-driver-chart-title" class="panel-title">个股、行业与概念走势</h2>
+        <p id="stock-driver-chart-status" class="panel-subtitle"></p>
+      </div>
+      <div class="stock-driver-legend" aria-label="累计收益图例">
+        <span data-series="stock"><span id="stock-driver-stock-legend"></span></span>
+        <span data-series="industry"><span id="stock-driver-industry-legend"></span></span>
+        <span data-series="concept"><span id="stock-driver-concept-legend"></span></span>
+      </div>
+    </div>
+    <div class="stock-driver-chart-grid">
+      <section aria-labelledby="stock-driver-cumulative-title">
+        <h3 id="stock-driver-cumulative-title" class="stock-driver-chart-heading">累计收益</h3>
+        <canvas id="stock-driver-chart" class="stock-driver-canvas" role="img" aria-label="个股、行业及概念累计收益" aria-describedby="stock-driver-chart-readout" hidden></canvas>
+        <p id="stock-driver-chart-empty" class="stock-driver-empty">选择个股后查看累计收益。</p>
+        <p class="panel-subtitle stock-driver-readout" id="stock-driver-chart-readout" hidden></p>
+      </section>
+      <section aria-labelledby="stock-driver-rolling-title">
+        <h3 id="stock-driver-rolling-title" class="stock-driver-chart-heading">滚动相关性</h3>
+        <canvas id="stock-driver-rolling-chart" class="stock-driver-canvas" role="img" aria-label="个股与行业及概念的滚动相关系数" aria-describedby="stock-driver-rolling-readout" hidden></canvas>
+        <p id="stock-driver-rolling-empty" class="stock-driver-empty">暂无满足样本要求的滚动区间。</p>
+        <p class="panel-subtitle stock-driver-readout" id="stock-driver-rolling-readout" hidden></p>
+      </section>
+    </div>
+    <details class="stock-driver-method">
+      <summary>计算口径</summary>
+      <p class="panel-subtitle">按截至日选股。观察股历史收益包含此前未入选但有成交的有效复权行情。行业与概念基准仍按当日资格计算。</p>
+      <p class="panel-subtitle">行业和领先概念相关系数均低于 0.35 时，按主周期和短周期的累计收益分类。20 日搭配 5 日，60 日搭配 20 日，120 日搭配 20 日并展示 60 日走势。5、20、60、120 日的涨跌阈值依次为 ±5%、±10%、±20%、±30%，两条界线之间记为震荡。</p>
+      <p class="panel-subtitle">各列使用当前选中的行业和概念，按各自区间的共同有效日计算相关性。最大上涨和最大回撤按复权收盘走势计算，包含期初基准价。短周期样本少于 80% 时显示样本不足。</p>
+      <p class="panel-subtitle">申万行业和财联社概念均按历史生效的沪深主板成分计算，剔除观察股后，用前一交易日流通市值加权。每天至少有两只有效成分股，窗口内至少有 80% 的有效配对日。</p>
+      <p class="panel-subtitle">个股和对照成分均剔除自上市日起的首 20 个交易日。剔除后个股有效交易日达不到窗口门槛时，显示「新股样本不足」。</p>
+      <p class="panel-subtitle">自动模式比较各层级的共同有效日，细一级需把相关系数提高至少 0.03 才采用。概念表中的偏相关系数衡量控制所选行业后的联动。</p>
+      <p class="panel-subtitle">概念相关系数至少 0.35、领先行业至少 0.08，且偏相关至少 0.25 时，标为更贴近概念。行业相关系数至少 0.35 且领先比较概念至少 0.08 时，标为更贴近行业。</p>
+      <p class="panel-subtitle">未分出主导时，个股与行业、个股与概念都达到 0.60，且行业与概念也达到 0.60，标为「行业与概念共振」。此时再用偏相关 0.25 区分概念的额外同向联动强弱。</p>
+    </details>
+  </section>
+</section>

@@ -1,0 +1,70 @@
+.selected-signals { min-width: 0; }
+.selected-signals-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+  border-block-end: 1px solid var(--line);
+  margin-block-end: 10px;
+}
+.selected-signals-tabs button {
+  padding: 6px 10px;
+  min-height: 36px;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: 5px 5px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 650;
+}
+.selected-signals-tabs button:hover { color: var(--text); }
+.selected-signals-tabs button[aria-selected="true"] {
+  border-block-end-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#selected-signals-panel {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.selected-signals-card .panel-heading { align-items: flex-end; }
+.selected-signals-table { min-inline-size: 690px; }
+.selected-signals-table :is(th, td) {
+  padding: 6px 9px;
+  text-align: end;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.selected-signals-table :is(th, td):first-child,
+.selected-signals-table [colspan] { text-align: start; }
+.selected-signals-table thead th { background: var(--surface-raised); }
+.selected-signals-table tbody th[scope="row"] { color: var(--text); }
+.selected-signals-table tbody tr:last-child th { border-block-end: 0; }
+.selected-signals-table [data-sign="up"] { color: var(--up); }
+.selected-signals-table [data-sign="down"] { color: var(--down); }
+.selected-signals-table small {
+  display: block;
+  margin-block-start: 1px;
+  font-size: 10px;
+}
+.selected-signals-table small,
+.selected-signals-empty { color: var(--muted); }
+.selected-signals-daily-table { min-inline-size: 370px; }
+.selected-signals-session { margin-block-end: 10px; }
+.selected-signals-session-table { min-inline-size: 440px; }
+.selected-signals-session-table [data-band] th[scope="row"] { padding-inline-start: 20px; color: var(--muted); font-weight: 500; }
+.selected-signals-daily-table[data-signal="seal"] { min-inline-size: 475px; }
+.selected-signals-daily-table .security-code {
+  margin-inline-start: 5px;
+  color: var(--muted);
+}
+.selected-signals-method { margin-block-start: 8px; }
+@media (max-width: 740px) {
+  .selected-signals-table :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+  }
+  .selected-signals-table tbody :is(th, td):first-child { background: var(--surface); }
+  .selected-signals-table :is(th, td) { padding-inline: 7px; }
+}
