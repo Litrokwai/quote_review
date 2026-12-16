@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独立概念组 · 沪深主板复盘</title>
+<style>
+:root{color-scheme:dark;--base:#13191d;--surface:#1b2328;--line:#313d43;--muted:#a6b8c2;--blue:#5ddbdc;--warm:#efbd7b;--red:#ff9499;font:14px/1.55 Inter,'Microsoft YaHei','PingFang SC',sans-serif;color:#eaf1f4;background:var(--base);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main{max-width:1520px;margin:auto;padding:26px clamp(14px,3vw,50px) 56px}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:17px}p,small,.muted{color:var(--muted);font-size:13px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.spread{justify-content:space-between}.top{margin-bottom:18px}.top p{margin-top:5px}.teal{color:var(--blue)}.warn{color:var(--warm)}.up{color:var(--red)}
+button,select,input{font:inherit;color:inherit;background:#222e34;border:1px solid #39474f;border-radius:7px;padding:7px 12px}button,select,summary{cursor:pointer}button:enabled:hover,summary:hover{color:var(--blue)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}input{width:min(340px,100%);background:var(--base)}input::placeholder{color:#92a5b0}nav{display:flex;overflow:auto;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px}nav button{background:none;padding:11px 3px;border:0;border-radius:0;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}nav [aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:650}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:16px;overflow:hidden}.inset{padding:18px 20px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.stats strong{display:block;font-size:26px;font-weight:600;letter-spacing:-.5px;margin-top:4px}.stats>div{border-left:1px solid var(--line);padding-left:18px}.stats>div:first-child{border:0;padding-left:0}.scroll{overflow:auto;max-height:70vh}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 13px}th{position:sticky;top:0;background:#232e34;z-index:1;font-weight:500;color:var(--muted)}th button,.link{background:none;border:0;color:inherit;padding:0;white-space:nowrap}.link{color:var(--blue);font-weight:600}.num{text-align:right}tbody>tr:hover{background:#233037}.detail{background:#151d21}.detail td{white-space:normal}.detail td:last-child{min-width:240px;max-width:620px;line-height:1.9}.detail th{position:static}.meter{display:inline-block;background:#304149;height:8px;width:clamp(75px,16vw,320px);border-radius:3px;overflow:hidden;margin-right:12px}.meter i{display:block;background:var(--blue);height:100%}.active{background:#143b40;border-color:var(--blue);color:var(--blue)}.footer{padding:12px 18px}details{padding:12px 0;color:var(--muted)}summary{width:fit-content}details p{max-width:900px;margin:9px 0}.tools{margin-top:12px}.note{margin-top:6px}.wrap{white-space:normal;min-width:230px;max-width:450px;overflow-wrap:anywhere}.empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:760px){main{padding-top:16px}.stats{grid-template-columns:repeat(2,1fr)}.stats>div:nth-child(odd){padding-left:0;border:0}.stats strong{font-size:22px}nav{gap:14px}.inset{padding:14px}td,th{padding:9px}.tools input{width:100%}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<header class="row spread top"><div><h1>个股概念加持分布</h1><p id="stamp"></p></div><div class="muted">近 60 个交易日 · 至少 48 个有效配对</div></header>
+<nav id="nav" aria-label="分析视图"></nav>
+<section id="overview">
+<div id="stats" class="panel inset stats"></div>
+<div class="panel">
+<div class="row spread inset"><h2>按概念数量看涨停表现</h2><select id="metric" aria-label="分布指标"><option value="独立">独立概念组</option><option value="原始">原始概念</option><option value="有效">有效组 ≥ 0.40</option><option value="强关联">强关联组 ≥ 0.70</option><option value="极强">极强组 ≥ 0.80</option></select></div>
+<div class="scroll"><table><thead><tr><th>数量区间</th><th>占样本比重</th><th class="num">股票数</th><th class="num">触板</th><th class="num">封板</th><th class="num">触板率</th><th class="num">封板成功率</th></tr></thead><tbody id="histogram"></tbody></table></div>
+<p class="footer">点击区间筛选下方个股。触板率 = 触及涨停家数 ÷ 区间股票数，封板成功率 = 收盘封板家数 ÷ 触及涨停家数。分布始终按当日全部样本计算。</p>
+</div>
+</section>
+<section class="panel" id="records">
+<div class="inset"><div class="row spread"><h2 id="title"></h2><button id="download">导出筛选结果 CSV</button></div><p class="note" id="intro"></p>
+<div class="row tools"><input id="query" type="search" aria-label="搜索本表"><select id="scope" aria-label="筛选范围"></select><button id="bucket" class="active" hidden></button><button id="clear">重置</button><span id="count" class="muted" role="status"></span></div></div>
+<div class="scroll" id="sheet"><table><thead id="headers"></thead><tbody id="rows"></tbody></table></div>
+<div class="row spread footer"><span class="muted" id="page"></span><div class="row"><button id="prev">上一页</button><button id="next">下一页</button></div></div>
+</section>
+<details><summary>分类与评分口径</summary>
+<p>同一股票在同一主归属下只计一次。交叉标签用于解释，待核条目暂时单列。独立表示按经济主题去重，组间仍可能存在行情联动。</p>
+<p>先计算个股与剔除自身后的概念收益相关性。组内可比评分极差不超过 0.08 时取均值，超出时使用去重成分股组合重新计算。缺分以「—」显示。评分达到 0.40、0.70、0.80 分别计入有效、强关联和极强组，三个计数逐层包含。</p>
+<p>分组与当日触板表现为同期统计。相关性只描述收益联动，价格驱动因素仍需结合业务和事件核实。</p>
+</details>
+</main>
+<script>
+'use strict';
+const data=__GROUP_DATA__;
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const percent = (n,d) => d ? (100*n/d).toFixed(2)+'%' : '—';
+const count = n => n.toLocaleString('zh-CN');
+const views = {
+  stocks:['个股分布','个股明细','点击股票名称，查看各组评分、计算方法与细分概念。','搜索代码、名称、行业、组名或概念'],
+  taxonomy:['分类映射','概念归属与依据','按主归属计数。初拟和待核条目可结合概念编制资料复核。','搜索概念名、属性、组名或依据'],
+  pairs:['概念对复核','概念重叠与行情联动','双向覆盖率可辅助识别父子关系。Jaccard 为交集家数除以并集家数。空值表示可用数据不足或无法计算。','输入两个概念名，用空格分隔'],
+  sensitivity:['阈值验证','组内评分极差的敏感性','比较不同极差阈值下的统计变化。基准阈值为 0.08。','搜索阈值或指标'],
+  history:['历史回看','固定分类历史回看','历史日期沿用当前分类版本，结果仅用于描述历史样本，尚未经过样本外验证。','搜索日期或分组']
+};
+const size=25;
+let view, columns, filtered, sortKey, direction, page, selected, expanded;
+const touched = stock => ['封板','炸板'].includes(stock.状态);
+const stocks = data.stocks;
+const average = key => stocks.length ? (stocks.reduce((sum,s)=>sum+s[key],0)/stocks.length).toFixed(2) : '—';
+$('stamp').textContent='沪深主板 · '+data.date+'　分类版本 '+data.version;
+$('stats').innerHTML=[['样本股票',count(stocks.length)],['平均原始概念数',average('原始')],['平均独立组数',average('独立')],['平均有效组数',average('有效')],['触板 / 封板',stocks.filter(touched).length+' / '+stocks.filter(s=>s.状态==='封板').length]]
+  .map(([label,value],i)=>'<div><small>'+label+'</small><strong class="'+(i===2?'teal':i===4?'up':'')+'">'+value+'</strong></div>').join('');
+function drawDistribution(){
+  const key=$('metric').value;
+  const ranges=['独立','原始'].includes(key) ? [[0,0],[1,2],[3,5],[6,9],[10,14],[15,19],[20,Infinity]] : [[0,0],[1,1],[2,2],[3,3],[4,5],[6,9],[10,Infinity]];
+  $('histogram').replaceChildren();
+  for(const [low,high] of ranges){
+    const match=s=>s[key]>=low && s[key]<=high;
+    const group=stocks.filter(match);
+    if(!group.length) continue;
+    const hits=group.filter(touched).length;
+    const sealed=group.filter(s=>s.状态==='封板').length;
+    const label=high===Infinity ? low+'+' : low===high ? String(low) : low+'–'+high;
+    const row=$('histogram').insertRow();
+    row.innerHTML='<td><button class="link">'+label+' 个</button></td><td><span class="meter"><i style="width:'+percent(group.length,stocks.length)+'"></i></span>'+percent(group.length,stocks.length)+'</td>'+
+      [count(group.length),hits,sealed,percent(hits,group.length),percent(sealed,hits)].map(n=>'<td class="num">'+n+'</td>').join('');
+    row.querySelector('button').onclick=()=>{
+      selected=match;
+      $('bucket').textContent=key+' '+label+' 个 ×';
+      $('query').value='';
+      $('scope').value='';
+      refresh();
+      $('records').scrollIntoView({block:'start'});
+    };
+  }
+}
+function changeView(key){
+  view=key;
+  const [,title,intro,hint]=views[key];
+  $('title').textContent=title;
+  $('intro').textContent=intro;
+  $('query').placeholder=hint;
+  $('overview').hidden=key!=='stocks';
+  for(const button of $('nav').children) button.setAttribute('aria-pressed',String(button.dataset.key===view));
+  columns=Object.keys(data[key][0]||{}).filter(c=>c!=='明细');
+  const scopes=key==='stocks'?['触板','封板','炸板','其他','含待核','含缺分']:key==='taxonomy'?[...new Set(data[key].map(r=>r.状态).filter(Boolean))]:[];
+  $('scope').hidden=!scopes.length;
+  $('scope').replaceChildren(new Option('全部状态',''),...scopes.map(s=>new Option(s,s)));
+  reset();
+}
+function reset(){
+  selected=null;
+  sortKey=view==='stocks'?'强关联':null;
+  direction=-1;
+  $('query').value='';
+  $('scope').value='';
+  refresh();
+}
+function refresh(){
+  page=0;
+  expanded=null;
+  $('bucket').hidden=!selected;
+  const terms=$('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const scope=$('scope').value;
+  filtered=data[view].filter(r=>{
+    if(selected && !selected(r)) return false;
+    if(scope==='触板' ? !touched(r) : scope==='含待核' ? !r.待核 : scope==='含缺分' ? !r.缺分 : scope && scope!==r.状态) return false;
+    if(!terms.length) return true;
+    const text=columns.map(c=>r[c]).concat((r.明细||[]).map(item=>item.组名+' '+item.概念)).join(' ').toLowerCase();
+    return terms.every(term=>text.includes(term));
+  });
+  if(sortKey) filtered.sort((a,b)=>{
+    const x=a[sortKey],y=b[sortKey];
+    if(x==null || y==null) return Number(x==null)-Number(y==null);
+    return direction*(typeof x==='number' && typeof y==='number' ? x-y : String(x).localeCompare(String(y),'zh-CN',{numeric:true}));
+  });
+  $('count').textContent=count(filtered.length)+' 条';
+  $('download').disabled=!filtered.length;
+  $('headers').replaceChildren();
+  const head=$('headers').insertRow();
+  for(const c of columns){
+    const th=document.createElement('th');
+    if(typeof data[view][0][c]==='number') th.className='num';
+    const btn=document.createElement('button');
+    btn.textContent=c+(sortKey===c ? (direction>0?' ↑':' ↓') : '');
+    btn.onclick=()=>{direction=sortKey===c?-direction:-1;sortKey=c;refresh()};
+    th.append(btn);
+    head.append(th);
+  }
+  renderPage();
+}
+function renderPage(){
+  $('rows').replaceChildren();
+  const start=page*size;
+  const current=filtered.slice(start,start+size);
+  if(!current.length){
+    const cell=$('rows').insertRow().insertCell();
+    cell.colSpan=columns.length||1;
+    cell.className='empty';
+    cell.textContent='暂无匹配记录';
+  }
+  for(const r of current){
+    const row=$('rows').insertRow();
+    for(const c of columns){
+      const value=r[c];
+      const td=row.insertCell();
+      td.textContent=value??'—';
+      if(typeof value==='number') td.className='num';
+      if(typeof value==='string' && value.length>18) td.className='wrap';
+      if(value==='封板') td.classList.add('up');
+      if(value==='待核'||value==='炸板'||(c==='待核'&&value>0)) td.classList.add('warn');
+      if(c==='强关联'&&value>0) td.classList.add('teal');
+      if(view==='stocks' && c==='名称'){
+        const btn=document.createElement('button');
+        btn.className='link';
+        btn.setAttribute('aria-expanded',String(expanded===r));
+        btn.textContent=(expanded===r?'▾ ':'▸ ')+value;
+        btn.onclick=()=>{
+          expanded=expanded===r ? null : r;
+          const offset=row.getBoundingClientRect().top;
+          renderPage();
+          const target=$('rows').querySelectorAll('button.link')[current.indexOf(r)];
+          $('sheet').scrollTop+=target.closest('tr').getBoundingClientRect().top-offset;
+          target.focus({preventScroll:true});
+        };
+        td.replaceChildren(btn);
+      }
+    }
+    if(expanded===r){
+      const detail=$('rows').insertRow().insertCell();
+      detail.colSpan=columns.length;
+      detail.className='detail';
+      const fields=['组名','评分','方法','极差','概念'];
+      const rows=r.明细.map(item=>'<tr>'+fields.map(k=>'<td>'+escapeHTML(item[k])+'</td>').join('')+'</tr>');
+      detail.innerHTML=rows.length?'<table><thead><tr><th>概念组</th><th>评分</th><th>方法</th><th>组内极差</th><th>细分概念与样本</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>':'暂无分组明细';
+    }
+  }
+  $('page').textContent=filtered.length ? (start+1)+'–'+(start+current.length)+' / '+count(filtered.length) : '0 条';
+  $('prev').disabled=!page;
+  $('next').disabled=start+size>=filtered.length;
+}
+function exportCSV(){
+  const quote = value=>{
+    let text=String(value??'');
+    if(typeof value==='string' && /^\s*[=+@-]/.test(text)) text="'"+text;
+    return '"'+text.replaceAll('"','""')+'"';
+  };
+  const lines=[columns.map(quote).join(',')];
+  for(const r of filtered) lines.push(columns.map(c=>quote(r[c])).join(','));
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  link.download=views[view][1]+'-'+data.date+'.csv';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+for(const [key,[label]] of Object.entries(views)){
+  const btn=document.createElement('button');
+  btn.dataset.key=key;
+  btn.textContent=label;
+  btn.onclick=()=>changeView(key);
+  $('nav').append(btn);
+}
+$('query').oninput=refresh;
+$('scope').onchange=refresh;
+$('bucket').onclick=()=>{selected=null;refresh()};
+$('clear').onclick=reset;
+$('metric').onchange=()=>{selected=null;drawDistribution();refresh()};
+$('download').onclick=exportCSV;
+$('prev').onclick=()=>{page--;renderPage();$('sheet').scrollTop=0};
+$('next').onclick=()=>{page++;renderPage();$('sheet').scrollTop=0};
+drawDistribution();
+changeView('stocks');
+</script>
+</body>
+</html>
