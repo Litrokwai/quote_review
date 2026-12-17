@@ -25,6 +25,7 @@ def load_map(path, names):
     mapping = {row['code']: row for row in rows}
     if len(rows) != len(mapping):
         raise ValueError('概念代码重复')
+    themes = {}
     for code, name in names.items():
         if code not in mapping:
             mapping[code] = dict(code=code, name=name, group=name, category='待分类', relation='独立',
@@ -32,8 +33,13 @@ def load_map(path, names):
         row = mapping[code]
         if row['name'] != name or not row['group'] or row['status'] not in ('初拟', '待核', '已核'):
             raise ValueError(f'请核实分类 {code} {name}')
+        row['candidate'] = row['group']
+        row['theme'] = row.get('theme') or row['category']
         if row['status'] == '待核':
             row['group'] = f'{name}（待核）'
+            row['theme'] = '待核'
+        if themes.setdefault(row['group'], row['theme']) != row['theme']:
+            raise ValueError(f"同一概念组存在多个复盘方向 {row['group']}")
     return {code: mapping[code] for code in sorted(names)}
 
 
@@ -175,7 +181,8 @@ def build(path, mapping):
             status = ('封板' if event['sealed'] else '炸板') if event else '其他'
             stocks.append(dict(代码=symbol, 名称=lookup['stocks'][symbol]['name'], 行业=quote[5], 状态=status, **row))
     pairs = audit(taxonomy, members, days[-WINDOW:], aggregates, returns, weights, intervals)
-    labels = [dict(代码=c, 概念=t['name'], 属性=t['category'], 概念组=t['group'], 关系=t['relation'],
+    labels = [dict(代码=c, 概念=t['name'], 复盘方向=t['theme'], 概念组=t['group'],
+                   候选组=t['candidate'] if t['status']=='待核' else '', 属性=t['category'], 关系=t['relation'],
                    交叉=t['cross'], 家数=len(members[c]), 状态=t['status'], 依据=t['reason']) for c,t in taxonomy.items()]
     trials = [dict(阈值=k, 单概念=t['单概念'], 简单平均=t['简单平均'], 去重组合=t['去重组合'],
                    有效=t['有效'], 强关联=t['强关联'], 缺分=t['缺分']) for k,t in sorted(sensitivity.items())]
@@ -186,7 +193,7 @@ def build(path, mapping):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--refresh', type=Path, default=HERE.parent/'snapshots/2026-12-16')
-    parser.add_argument('--mapping', type=Path, default=HERE/'taxonomy-2026-12-16.tsv')
+    parser.add_argument('--mapping', type=Path, default=HERE/'taxonomy-review-2026-12-16.tsv')
     parser.add_argument('--output', type=Path, default=HERE.parent/'concept-review.html')
     args = parser.parse_args()
     data = build(args.refresh, args.mapping)

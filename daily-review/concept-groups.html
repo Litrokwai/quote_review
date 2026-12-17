@@ -10,6 +10,12 @@
 button,select,input{font:inherit;color:inherit;background:#222e34;border:1px solid #39474f;border-radius:7px;padding:7px 12px}button,select,summary{cursor:pointer}button:enabled:hover,summary:hover{color:var(--blue)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}input{width:min(340px,100%);background:var(--base)}input::placeholder{color:#92a5b0}nav{display:flex;overflow:auto;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px}nav button{background:none;padding:11px 3px;border:0;border-radius:0;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}nav [aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:650}
 .panel{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:16px;overflow:hidden}.inset{padding:18px 20px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.stats strong{display:block;font-size:26px;font-weight:600;letter-spacing:-.5px;margin-top:4px}.stats>div{border-left:1px solid var(--line);padding-left:18px}.stats>div:first-child{border:0;padding-left:0}.scroll{overflow:auto;max-height:70vh}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 13px}th{position:sticky;top:0;background:#232e34;z-index:1;font-weight:500;color:var(--muted)}th button,.link{background:none;border:0;color:inherit;padding:0;white-space:nowrap}.link{color:var(--blue);font-weight:600}.num{text-align:right}tbody>tr:hover{background:#233037}.detail{background:#151d21}.detail td{white-space:normal}.detail td:last-child{min-width:240px;max-width:620px;line-height:1.9}.detail th{position:static}.meter{display:inline-block;background:#304149;height:8px;width:clamp(75px,16vw,320px);border-radius:3px;overflow:hidden;margin-right:12px}.meter i{display:block;background:var(--blue);height:100%}.active{background:#143b40;border-color:var(--blue);color:var(--blue)}.footer{padding:12px 18px}details{padding:12px 0;color:var(--muted)}summary{width:fit-content}details p{max-width:900px;margin:9px 0}.tools{margin-top:12px}.note{margin-top:6px}.wrap{white-space:normal;min-width:230px;max-width:450px;overflow-wrap:anywhere}.empty{padding:30px;text-align:center;color:var(--muted)}[hidden]{display:none!important}
 @media(max-width:760px){main{padding-top:16px}.stats{grid-template-columns:repeat(2,1fr)}.stats>div:nth-child(odd){padding-left:0;border:0}.stats strong{font-size:22px}nav{gap:14px}.inset{padding:14px}td,th{padding:9px}.tools input{width:100%}h1{font-size:22px}}
+#directions{margin:16px 0;border-block:1px solid var(--line);padding:12px 0}
+#directions .row{gap:6px;margin:6px 0}
+#directions button{padding:5px 10px;font-size:13px}
+#directions button[aria-pressed=true]{color:var(--blue);background:#15383b;border-color:var(--blue)}
+#directions small{margin-left:6px;color:inherit;opacity:.8}
+#directionStats{margin-top:10px;color:var(--warm)}
 </style>
 </head>
 <body>
@@ -26,6 +32,11 @@ button,select,input{font:inherit;color:inherit;background:#222e34;border:1px sol
 </section>
 <section class="panel" id="records">
 <div class="inset"><div class="row spread"><h2 id="title"></h2><button id="download">导出筛选结果 CSV</button></div><p class="note" id="intro"></p>
+<div id="directions">
+<div class="row" id="themes" role="group" aria-label="一级复盘方向"></div>
+<div class="row" id="subgroups" role="group" aria-label="二级概念组"></div>
+<p id="directionStats" aria-live="polite"></p>
+</div>
 <div class="row tools"><input id="query" type="search" aria-label="搜索本表"><select id="scope" aria-label="筛选范围"></select><button id="bucket" class="active" hidden></button><button id="clear">重置</button><span id="count" class="muted" role="status"></span></div></div>
 <div class="scroll" id="sheet"><table><thead id="headers"></thead><tbody id="rows"></tbody></table></div>
 <div class="row spread footer"><span class="muted" id="page"></span><div class="row"><button id="prev">上一页</button><button id="next">下一页</button></div></div>
@@ -82,6 +93,58 @@ function drawDistribution(){
     };
   }
 }
+const themeGroups=new Map();
+const groupStocks=new Map();
+for(const row of data.taxonomy){
+  if(!themeGroups.has(row.复盘方向)) themeGroups.set(row.复盘方向,new Set());
+  themeGroups.get(row.复盘方向).add(row.概念组);
+  groupStocks.set(row.概念组,new Set());
+}
+for(const stock of data.stocks){
+  for(const item of stock.明细) groupStocks.get(item.组名).add(stock);
+}
+const themeStocks=new Map();
+for(const [name,groups] of themeGroups){
+  const members=new Set();
+  for(const group of groups) for(const stock of groupStocks.get(group)) members.add(stock);
+  themeStocks.set(name,members);
+}
+let theme='', subgroup='';
+function drawDirections(){
+  $('directions').hidden=!['stocks','taxonomy'].includes(view);
+  if($('directions').hidden) return;
+  const primary=theme ? [...themeStocks.get(theme)] : stocks;
+  const members=subgroup ? [...groupStocks.get(subgroup)] : primary;
+  const hits=members.filter(touched).length;
+  const sealed=members.filter(stock=>stock.状态==='封板').length;
+  function buttons(container,choices,active,choose){
+    container.replaceChildren();
+    for(const [name,number] of choices){
+      const button=document.createElement('button');
+      button.textContent=name || '全部';
+      button.setAttribute('aria-pressed',String(name===active));
+      const quantity=document.createElement('small');
+      quantity.textContent=count(number);
+      button.append(quantity);
+      button.onclick=()=>{
+        choose(name);
+        drawDirections();
+        refresh();
+        container.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      };
+      container.append(button);
+    }
+  }
+  const names=[...themeGroups.keys()].sort((a,b)=>Number(a==='待核')-Number(b==='待核') || themeStocks.get(b).size-themeStocks.get(a).size);
+  buttons($('themes'),[['',stocks.length],...names.map(name=>[name,themeStocks.get(name).size])],theme,name=>{
+    theme=name;
+    subgroup='';
+  });
+  const groups=theme ? [...themeGroups.get(theme)].map(group=>[group,groupStocks.get(group).size]) : [];
+  groups.sort((a,b)=>b[1]-a[1]);
+  buttons($('subgroups'),theme ? [['',primary.length],...groups] : [],subgroup,name=>{subgroup=name});
+  $('directionStats').textContent=`${subgroup || theme || '全部方向'} · 去重 ${count(members.length)} 只 · 触板 ${hits} 只（${percent(hits,members.length)}） · 封板 ${sealed} 只 · 封板成功率 ${percent(sealed,hits)}`;
+}
 function changeView(key){
   view=key;
   const [,title,intro,hint]=views[key];
@@ -94,9 +157,11 @@ function changeView(key){
   const scopes=key==='stocks'?['触板','封板','炸板','其他','含待核','含缺分']:key==='taxonomy'?[...new Set(data[key].map(r=>r.状态).filter(Boolean))]:[];
   $('scope').hidden=!scopes.length;
   $('scope').replaceChildren(new Option('全部状态',''),...scopes.map(s=>new Option(s,s)));
-  reset();
+  reset(true);
 }
-function reset(){
+function reset(keepDirection=false){
+  if(keepDirection!==true) theme=subgroup='';
+  drawDirections();
   selected=null;
   sortKey=view==='stocks'?'强关联':null;
   direction=-1;
@@ -111,6 +176,8 @@ function refresh(){
   const terms=$('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const scope=$('scope').value;
   filtered=data[view].filter(r=>{
+    if(theme && view==='taxonomy' && (r.复盘方向!==theme || (subgroup && r.概念组!==subgroup))) return false;
+    if(theme && view==='stocks' && !(subgroup ? groupStocks.get(subgroup) : themeStocks.get(theme)).has(r)) return false;
     if(selected && !selected(r)) return false;
     if(scope==='触板' ? !touched(r) : scope==='含待核' ? !r.待核 : scope==='含缺分' ? !r.缺分 : scope && scope!==r.状态) return false;
     if(!terms.length) return true;
