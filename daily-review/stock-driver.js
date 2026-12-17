@@ -658,7 +658,7 @@
       }
     }
     byId("period-note").textContent = "个股有效日 " + columns.map(col => `${col.n}/${col.days}`).join(" · ") +
-      "。涨停按复盘股票池内的收盘封板统计。";
+      "。按证券代码衔接历史成交，以当日实际涨停价统计收盘封板。";
   }
 
   function updateComparison() {
@@ -932,5 +932,6 @@
     viewState.window = windows.findLast((window) => window <= dates.length) ?? windows[0];
   }
   pickDate(reviewDate?.value);
+  window.reviewLinkage = {dates, groups, stockData, buildModel, classify, pair, pearson, alignedPositions, ipoWarmup};
   render();
 })();

@@ -32,7 +32,9 @@ def read_limit_events(
             day, symbol = quote["trade_date"], quote["symbol"]
             if day not in dates:
                 raise ValueError(f"涨跌停行情超出对应交易日历 {day}")
-            if quote["eligible"] != "1" or quote["limit_status"] != "limited":
+            if quote["limit_status"] != "limited":
+                continue
+            if 'volume' in quote and not adjusted_price(quote['volume']):
                 continue
             upper, lower = Decimal(quote["up_limit"]), Decimal(quote["down_limit"])
             up = Decimal(quote["high"]) == upper

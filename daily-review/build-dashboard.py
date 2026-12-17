@@ -5,6 +5,8 @@ import csv
 import json
 import runpy
 import argparse
+from html import escape
+from concept_groups import DEFAULT_MAPPING, build as build_groups, render_board
 from pathlib import Path
 
 from selected_signals import build_selected_signals
@@ -59,13 +61,12 @@ def build_factor_backtest(stage: Path, refresh: Path, review: dict) -> tuple[dic
 
 def main() -> None:
     stage = Path(__file__).resolve().parent
-    root = stage.parents[1]
+    root = stage.parent
     parser = argparse.ArgumentParser(description="生成离线复盘页面")
     parser.add_argument("--refresh", type=Path, help="已完成所有增量任务的快照目录")
     args = parser.parse_args()
-    updated = args.refresh.resolve() if args.refresh else None
-    refresh = updated or root / "daily-review-refresh-20261211"
-    snapshot = updated or stage
+    updated = args.refresh.resolve() if args.refresh else root / 'snapshots' / '2026-12-16'
+    refresh = snapshot = updated
     embedded = json.loads((refresh / "daily_review_market_cap.json").read_text(encoding="utf-8-sig"))
     lookup = json.loads((snapshot / "stock-lookup-data.json").read_text(encoding="utf-8-sig"))
     for event in embedded["events"]:
@@ -90,7 +91,12 @@ def main() -> None:
         driver_history=driver_history,
     )
     stock_limit_history = build_stock_limit_history(stage, backtest_quotes_path, factor_backtest["dates"])
+    board = render_board(build_groups(snapshot, DEFAULT_MAPPING))
     replacements = {
+        "__GROUP_BOARD__": escape(board),
+        "__LINKAGE_CSS__": (stage / 'linkage.css').read_text(encoding='utf-8-sig'),
+        "__LINKAGE_VIEW__": (stage / 'linkage.html').read_text(encoding='utf-8-sig'),
+        "__LINKAGE_JS__": (stage / 'linkage.js').read_text(encoding='utf-8-sig'),
         "__EMBEDDED_DATA__": json.dumps(embedded, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c"),
         "__DATA_LAYER__": (stage / "daily-review-data.js").read_text(encoding="utf-8-sig"),
         "__UI_LAYER__": "\n".join((stage / name).read_text(encoding="utf-8-sig")

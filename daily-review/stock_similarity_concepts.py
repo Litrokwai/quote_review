@@ -36,6 +36,7 @@ def paired_series(
 
 def build_similarity_concepts(
     inputs_path: Path, dates: list[str], returns_by_stock: dict[str, list[float | None]],
+    history: dict | None = None,
 ) -> dict:
     result = {"names": {}, "byDate": {}}
     if not inputs_path.is_file() or not dates:
@@ -72,9 +73,10 @@ def build_similarity_concepts(
             raise ValueError(f"个股收益序列未与交易日历对齐：{symbol}")
         stock = symbol.split(".", 1)[0]
         aligned = []
+        extra = (history or {}).get(symbol, {})
         for position, value in enumerate(series[first:stop]):
             if value is None or not isfinite(value):
-                aligned.append(None)
+                aligned.append(extra.get(first + position))
                 continue
             if stock in returns_by_day[position]:
                 raise ValueError(f"个股相似度收益证券代码重复：{days[position]} {stock}")
@@ -92,7 +94,8 @@ def build_similarity_concepts(
         stock = symbol.split(".", 1)[0]
         if stock not in intervals_by_stock:
             continue
-        own_weights = [caps.get(stock, 0) for caps in weights]
+        own_weights = [caps.get(stock, 0) if stock in daily else 0
+                       for caps, daily in zip(weights, returns_by_day, strict=True)]
         best = {}
         for code, intervals in intervals_by_stock[stock].items():
             member_on_day = [active_on(intervals, day) for day in days]

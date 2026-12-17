@@ -15,6 +15,24 @@ py -3.12 -B .\quote_review.py --quotes .\quotes.csv --calendar .\calendar.csv
 
 在仓库根目录运行 `python -B daily-review/concept_groups.py --refresh snapshots/2026-12-16` 即可重建。使用 Python 3.10+ 标准库。可用 `--mapping` 指定另一版 TSV，用 `--output` 指定新文件。输入需包含个股查询、复盘市值、概念归因、因子历史日历和日线快照。
 
+## 在另一台设备运行完整复盘页
+
+仓库已经包含 2026-12-15 和 2026-12-16 两份 JSON、CSV 快照。快照包含个股行情、交易日历、涨跌停、封单、行业、指数、概念归因、流通市值和主线输入。直接打开仓库根目录的 `daily-market-review.html` 可查看已生成页面，或用本地 HTTP 服务打开：
+
+```powershell
+py -3.12 -m http.server 8765 --bind 127.0.0.1
+```
+
+再访问 `http://localhost:8765/daily-market-review.html`。离线重建 12 月 16 日页面：
+
+```powershell
+py -3.12 -B daily-review/build-dashboard.py --refresh snapshots/2026-12-16
+```
+
+在仓库根目录执行以上命令，生成的 `daily-market-review.html` 位于同一目录。离线重建使用 Python 3.12 标准库。刷新新交易日另需原有 SQL Server 网络权限、SQLAlchemy、数据库驱动、外部 `catalog-reference` 和 `daily-review-refresh-20261211` 采集脚本目录，并根据设备调整本地路径。
+
+快照目录按交易日保存，`snapshots/2026-12-16` 是当前最新可复盘版本。`daily-review/taxonomy-review-2026-12-16-v2.tsv` 是财联社概念两级分类和复盘归类映射。
+
 ### 2026-12-16 统计与维护
 
 - 3,052 只股票平均有 9.35 个标签、7.80 个去重方向、6.13 个有效组和 2.24 个强关联组。触板 52 只，其中封板 29 只。当天分布含当日收益，仅用于描述。

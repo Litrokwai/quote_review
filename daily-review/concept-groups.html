@@ -16,33 +16,43 @@ button,select,input{font:inherit;color:inherit;background:#222e34;border:1px sol
 #directions button[aria-pressed=true]{color:var(--blue);background:#15383b;border-color:var(--blue)}
 #directions small{margin-left:6px;color:inherit;opacity:.8}
 #directionStats{margin-top:10px;color:var(--warm)}
+#directions .level{display:flex;align-items:baseline;gap:10px}
+.level>strong{white-space:nowrap;color:var(--muted);font-size:13px}
+#directions button{min-height:32px}
+#distribution{margin-bottom:14px}
+#distribution summary{padding:10px 16px;color:var(--muted)}
+@media(max-width:760px){#directions .level{display:block}#themes,#subgroups{flex-wrap:nowrap;overflow:auto;padding-bottom:6px}#directions button{white-space:nowrap}#categories button{flex:1 0 28%;padding-inline:4px}}
 </style>
 </head>
 <body>
 <main>
-<header class="row spread top"><div><h1>个股概念加持分布</h1><p id="stamp"></p></div><div class="muted">近 60 个交易日 · 至少 48 个有效配对</div></header>
+<header class="row spread top"><div><h1>财联社概念分类</h1><p id="stamp"></p></div><div class="muted">近 60 个交易日 · 至少 48 个有效配对</div></header>
 <nav id="nav" aria-label="分析视图"></nav>
 <section id="overview">
 <div id="stats" class="panel inset stats"></div>
+<details id="distribution"><summary>全市场概念数量与涨停表现</summary>
 <div class="panel">
 <div class="row spread inset"><h2>按概念数量看涨停表现</h2><select id="metric" aria-label="分布指标"><option value="独立">独立概念组</option><option value="原始">原始概念</option><option value="有效">有效组 ≥ 0.40</option><option value="强关联">强关联组 ≥ 0.70</option><option value="极强">极强组 ≥ 0.80</option></select></div>
 <div class="scroll"><table><thead><tr><th>数量区间</th><th>占样本比重</th><th class="num">股票数</th><th class="num">触板</th><th class="num">封板</th><th class="num">触板率</th><th class="num">封板成功率</th></tr></thead><tbody id="histogram"></tbody></table></div>
 <p class="footer">点击区间筛选下方个股。触板率 = 触及涨停家数 ÷ 区间股票数，封板成功率 = 收盘封板家数 ÷ 触及涨停家数。分布始终按当日全部样本计算。</p>
 </div>
+</details>
 </section>
 <section class="panel" id="records">
 <div class="inset"><div class="row spread"><h2 id="title"></h2><button id="download">导出筛选结果 CSV</button></div><p class="note" id="intro"></p>
 <div id="directions">
-<div class="row" id="themes" role="group" aria-label="一级复盘方向"></div>
-<div class="row" id="subgroups" role="group" aria-label="二级概念组"></div>
+<div class="level"><strong>复盘方向</strong><div class="row" id="themes" role="group" aria-label="一级复盘方向"></div></div>
+<div class="level" hidden><strong>细分方向</strong><div class="row" id="categories" role="group" aria-label="细分方向"></div></div>
+<div class="level"><strong>概念组</strong><div class="row" id="subgroups" role="group" aria-label="概念组"></div></div>
 <p id="directionStats" aria-live="polite"></p>
+<div class="row" id="statusChoices" role="group" aria-label="涨停状态"></div>
 </div>
 <div class="row tools"><input id="query" type="search" aria-label="搜索本表"><select id="scope" aria-label="筛选范围"></select><button id="bucket" class="active" hidden></button><button id="clear">重置</button><span id="count" class="muted" role="status"></span></div></div>
 <div class="scroll" id="sheet"><table><thead id="headers"></thead><tbody id="rows"></tbody></table></div>
 <div class="row spread footer"><span class="muted" id="page"></span><div class="row"><button id="prev">上一页</button><button id="next">下一页</button></div></div>
 </section>
 <details><summary>分类与评分口径</summary>
-<p>同一股票在同一主归属下只计一次。交叉标签用于解释，待核条目暂时单列。独立表示按经济主题去重，组间仍可能存在行情联动。</p>
+<p>同一股票在同一主归属下只计一次。交叉标签用于解释。“复盘归类”依据 2026-12-16 主板成分、申万行业和业务含义确定，归类依据中的样本数取自该日。</p>
 <p>先计算个股与剔除自身后的概念收益相关性。组内可比评分极差不超过 0.08 时取均值，超出时使用去重成分股组合重新计算。缺分以「—」显示。评分达到 0.40、0.70、0.80 分别计入有效、强关联和极强组，三个计数逐层包含。</p>
 <p>分组与当日触板表现为同期统计。相关性只描述收益联动，价格驱动因素仍需结合业务和事件核实。</p>
 </details>
@@ -56,7 +66,7 @@ const percent = (n,d) => d ? (100*n/d).toFixed(2)+'%' : '—';
 const count = n => n.toLocaleString('zh-CN');
 const views = {
   stocks:['个股分布','个股明细','点击股票名称，查看各组评分、计算方法与细分概念。','搜索代码、名称、行业、组名或概念'],
-  taxonomy:['分类映射','概念归属与依据','按主归属计数。初拟和待核条目可结合概念编制资料复核。','搜索概念名、属性、组名或依据'],
+  taxonomy:['分类映射','概念归属与依据','选择“复盘归类”可查看本轮调整的概念和归属依据。','搜索概念名、属性、组名或依据'],
   pairs:['概念对复核','概念重叠与行情联动','双向覆盖率可辅助识别父子关系。Jaccard 为交集家数除以并集家数。空值表示可用数据不足或无法计算。','输入两个概念名，用空格分隔'],
   sensitivity:['阈值验证','组内评分极差的敏感性','比较不同极差阈值下的统计变化。基准阈值为 0.08。','搜索阈值或指标'],
   history:['历史回看','固定分类历史回看','历史日期沿用当前分类版本，结果仅用于描述历史样本，尚未经过样本外验证。','搜索日期或分组']
@@ -65,6 +75,7 @@ const size=25;
 let view, columns, filtered, sortKey, direction, page, selected, expanded;
 const touched = stock => ['封板','炸板'].includes(stock.状态);
 const stocks = data.stocks;
+const hasPending = data.taxonomy.some(row => row.状态 === '待核');
 const average = key => stocks.length ? (stocks.reduce((sum,s)=>sum+s[key],0)/stocks.length).toFixed(2) : '—';
 $('stamp').textContent='沪深主板 · '+data.date+'　分类版本 '+data.version;
 $('stats').innerHTML=[['样本股票',count(stocks.length)],['平均原始概念数',average('原始')],['平均独立组数',average('独立')],['平均有效组数',average('有效')],['触板 / 封板',stocks.filter(touched).length+' / '+stocks.filter(s=>s.状态==='封板').length]]
@@ -88,6 +99,7 @@ function drawDistribution(){
       $('bucket').textContent=key+' '+label+' 个 ×';
       $('query').value='';
       $('scope').value='';
+      drawDirections();
       refresh();
       $('records').scrollIntoView({block:'start'});
     };
@@ -109,12 +121,68 @@ for(const [name,groups] of themeGroups){
   for(const group of groups) for(const stock of groupStocks.get(group)) members.add(stock);
   themeStocks.set(name,members);
 }
-let theme='', subgroup='';
+const resourceBuckets = {
+  '煤炭油气': ['煤炭','天然气','石油','油气服务','沥青'],
+  '基础与贵金属': ['铜','铝','锌','镁','黄金','有色金属综合'],
+  '能源金属': ['锂资源','镍','钴','钒'],
+  '稀土与小金属': ['稀土永磁','钨','钼','锑','锆','钛'],
+  '钢铁原料': ['铁矿石','锰硅','石墨电极'],
+  '化工品': ['化工','甲醇','PTA','聚氯乙烯','钛白粉','烧碱','纯碱','盐','醋酸','环氧丙烷','橡胶','炭黑','民爆'],
+  '先进材料': ['新材料','靶材','石英','碳纤维','硅片','吸波材料'],
+  '农产品': ['糖','棉花','工业大麻'],
+};
+const categoryLists = new Map(Object.entries({
+  '资源与材料': resourceBuckets,
+  '医药与健康': {
+    '药品与原料': ['生物医药','中药','原料药','维生素','医药研发外包'],
+    '疾病治疗': ['镇痛药','神经退行性疾病','肝炎治疗','降压药','止泻药','肿瘤治疗','减肥药'],
+    '防疫与感染': ['疫苗','病菌防治','新冠治疗','流感治疗','消毒用品'],
+    '医疗服务与器械': ['医疗器械','医疗信息化','医疗服务','医药流通'],
+    '前沿技术': ['精准医疗','脑科学','基因工程','合成生物'],
+    '医美与抗衰': ['医美','抗衰老'],
+  },
+  '消费与文娱': {
+    '零售与电商': ['零售','电商','直播与内容营销','消费综合'],
+    '家电与日用': ['家电','纺织服装','日化护理','造纸','包装印刷'],
+    '文旅与体育': ['旅游酒店','赛马','体育','彩票','户外消费'],
+    '游戏与传媒': ['游戏','动漫与影视','互联网内容','知识产权运营'],
+    '生活服务': ['教育','母婴消费','养老','人力资源服务'],
+    '特色消费': ['烟草','电子烟','潮流玩具','宠物经济'],
+  },
+  '政策与区域': {
+    '区域发展': ['西部开发','雄安新区','粤港澳大湾区','东北振兴','长三角','成渝'],
+    '贸易与开放': ['东盟自贸区','一带一路','上海自贸区','离境退税'],
+    '城乡建设': ['乡村振兴','土地流转','城市更新','新型城镇化'],
+    '财政与改革': ['国企改革','地方化债','政府和社会资本合作','不动产证券化','统一大市场'],
+    '能源与环保': ['油气改革','油品升级','电力改革','碳中和'],
+    '数字与产业': ['数字中国','数据要素','新型工业化','知识产权保护'],
+    '医疗政策': ['健康中国','医保支付改革'],
+  },
+}));
+const categoriesByTheme = new Map();
+for (const [direction, lists] of categoryLists) {
+  const remaining = new Set(themeGroups.get(direction));
+  const categories = new Map();
+  for (const [name, names] of [...Object.entries(lists), ['其他', remaining]]) {
+    const groups = new Set([...names].filter(group => remaining.delete(group)));
+    if (!groups.size) continue;
+    const members = new Set();
+    for (const group of groups) for (const stock of groupStocks.get(group)) members.add(stock);
+    categories.set(name, {groups, members});
+  }
+  if (categories.size) categoriesByTheme.set(direction, categories);
+}
+let theme='', category='', subgroup='';
+function selectedMembers(){
+  if (subgroup) return groupStocks.get(subgroup);
+  if (category) return categoriesByTheme.get(theme).get(category).members;
+  return themeStocks.get(theme);
+}
 function drawDirections(){
   $('directions').hidden=!['stocks','taxonomy'].includes(view);
   if($('directions').hidden) return;
   const primary=theme ? [...themeStocks.get(theme)] : stocks;
-  const members=subgroup ? [...groupStocks.get(subgroup)] : primary;
+  const members=theme ? [...selectedMembers()] : stocks;
   const hits=members.filter(touched).length;
   const sealed=members.filter(stock=>stock.状态==='封板').length;
   function buttons(container,choices,active,choose){
@@ -138,12 +206,33 @@ function drawDirections(){
   const names=[...themeGroups.keys()].sort((a,b)=>Number(a==='待核')-Number(b==='待核') || themeStocks.get(b).size-themeStocks.get(a).size);
   buttons($('themes'),[['',stocks.length],...names.map(name=>[name,themeStocks.get(name).size])],theme,name=>{
     theme=name;
+    category='';
     subgroup='';
   });
-  const groups=theme ? [...themeGroups.get(theme)].map(group=>[group,groupStocks.get(group).size]) : [];
+  const categories=categoriesByTheme.get(theme);
+  $('categories').parentElement.hidden=!categories;
+  if(categories){
+    const choices=[...categories].map(([name,item])=>[name,item.members.size]);
+    buttons($('categories'),[['',primary.length],...choices],category,name=>{
+      category=name;
+      subgroup='';
+    });
+  }
+  const section=categories?.get(category);
+  const visibleGroups=categories ? section?.groups : themeGroups.get(theme);
+  const groups=[...(visibleGroups || [])].map(group=>[group,groupStocks.get(group).size]);
+  $('subgroups').parentElement.hidden=!visibleGroups;
   groups.sort((a,b)=>b[1]-a[1]);
-  buttons($('subgroups'),theme ? [['',primary.length],...groups] : [],subgroup,name=>{subgroup=name});
-  $('directionStats').textContent=`${subgroup || theme || '全部方向'} · 去重 ${count(members.length)} 只 · 触板 ${hits} 只（${percent(hits,members.length)}） · 封板 ${sealed} 只 · 封板成功率 ${percent(sealed,hits)}`;
+  const groupTotal=section ? section.members.size : primary.length;
+  buttons($('subgroups'),visibleGroups ? [['',groupTotal],...groups] : [],subgroup,name=>{subgroup=name});
+  $('statusChoices').hidden=view!=='stocks';
+  if(view==='stocks'){
+    const choices=[['',members.length],['触板',hits],['封板',sealed],['炸板',hits-sealed],['其他',members.length-hits],
+      ['含缺分',members.filter(stock=>stock.缺分).length]];
+    if(hasPending) choices.push(['含待核',members.filter(stock=>stock.待核).length]);
+    buttons($('statusChoices'),choices,$('scope').value,name=>{$('scope').value=name});
+  }
+  $('directionStats').textContent=`${subgroup || category || theme || '全部方向'} · 去重 ${count(members.length)} 只 · 触板 ${hits} 只（${percent(hits,members.length)}） · 封板 ${sealed} 只 · 封板成功率 ${percent(sealed,hits)}`;
 }
 function changeView(key){
   view=key;
@@ -154,19 +243,20 @@ function changeView(key){
   $('overview').hidden=key!=='stocks';
   for(const button of $('nav').children) button.setAttribute('aria-pressed',String(button.dataset.key===view));
   columns=Object.keys(data[key][0]||{}).filter(c=>c!=='明细');
+  if(!hasPending) columns=columns.filter(c=>c!=='待核' && c!=='候选组');
   const scopes=key==='stocks'?['触板','封板','炸板','其他','含待核','含缺分']:key==='taxonomy'?[...new Set(data[key].map(r=>r.状态).filter(Boolean))]:[];
-  $('scope').hidden=!scopes.length;
+  $('scope').hidden=key==='stocks' || !scopes.length;
   $('scope').replaceChildren(new Option('全部状态',''),...scopes.map(s=>new Option(s,s)));
   reset(true);
 }
 function reset(keepDirection=false){
-  if(keepDirection!==true) theme=subgroup='';
-  drawDirections();
+  if(keepDirection!==true) theme=category=subgroup='';
   selected=null;
   sortKey=view==='stocks'?'强关联':null;
   direction=-1;
   $('query').value='';
   $('scope').value='';
+  drawDirections();
   refresh();
 }
 function refresh(){
@@ -177,7 +267,8 @@ function refresh(){
   const scope=$('scope').value;
   filtered=data[view].filter(r=>{
     if(theme && view==='taxonomy' && (r.复盘方向!==theme || (subgroup && r.概念组!==subgroup))) return false;
-    if(theme && view==='stocks' && !(subgroup ? groupStocks.get(subgroup) : themeStocks.get(theme)).has(r)) return false;
+    if(category && view==='taxonomy' && !categoriesByTheme.get(theme).get(category).groups.has(r.概念组)) return false;
+    if(theme && view==='stocks' && !selectedMembers().has(r)) return false;
     if(selected && !selected(r)) return false;
     if(scope==='触板' ? !touched(r) : scope==='含待核' ? !r.待核 : scope==='含缺分' ? !r.缺分 : scope && scope!==r.状态) return false;
     if(!terms.length) return true;

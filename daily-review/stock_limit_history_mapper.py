@@ -70,7 +70,7 @@ def append_touches(path: Path, writer: csv.DictWriter) -> int:
     count = 0
     with path.open(encoding="utf-8-sig", newline="") as file:
         for quote in csv.DictReader(file):
-            if quote["eligible"] != "1" or quote["limit_status"] != "limited":
+            if quote["limit_status"] != "limited" or Decimal(quote.get('volume') or '0') <= 0:
                 continue
             up_touch = Decimal(quote["high"]) == Decimal(quote["up_limit"])
             down_touch = Decimal(quote["low"]) == Decimal(quote["down_limit"])

@@ -1,0 +1,16 @@
+<section id="linkage" hidden aria-label="行业概念联动">
+  <div class="panel link-head">
+    <div class="link-line"><h1>行业概念联动</h1><span id="lk-summary"></span></div>
+    <div class="filters">
+      <label>复盘日<select id="lk-day"></select></label>
+      <label>观察个股<input id="lk-stock" list="lk-names" placeholder="代码或简称" autocomplete="off"></label><datalist id="lk-names"></datalist>
+      <label>财联社概念<select id="lk-concept"></select></label>
+      <button id="lk-follow">查看个股跟随 ↗</button><span id="lk-hint" role="status"></span>
+    </div>
+    <div class="link-line" id="lk-tabs" role="group" aria-label="联动分析"></div>
+  </div>
+  <div class="panel link-body">
+    <div class="link-line" id="lk-options"></div>
+    <div id="lk-output" aria-live="polite"></div>
+  </div>
+</section>

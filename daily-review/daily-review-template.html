@@ -336,6 +336,7 @@ __FACTOR_STYLES__
 __LOOKUP_STYLES__
 __STOCK_SIMILARITY_STYLES__
 __STOCK_DRIVER_STYLES__
+__LINKAGE_CSS__
 __DAILY_LIMIT_CONCEPTS_STYLES__
 __REVERSAL_STYLES__
 __SELECTED_SIGNAL_STYLES__
@@ -373,6 +374,8 @@ __SENTIMENT_STYLES__
     <div class="workspace-group" role="group" aria-labelledby="workspace-group-2">
       <div class="workspace-group-label" id="workspace-group-2">主线与因子</div>
       <a class="workspace-link" href="#mainline" data-workspace-link="mainline"><span class="workspace-icon" aria-hidden="true">◎</span>涨停主线</a>
+      <a class="workspace-link" href="#linkage" data-workspace-link="linkage"><span class="workspace-icon" aria-hidden="true">▦</span>行业概念联动</a>
+      <a class="workspace-link" href="#concept-groups" data-workspace-link="concept-groups"><span class="workspace-icon" aria-hidden="true">▦</span>财联社概念分类</a>
       <a class="workspace-link" href="#limit-factor" data-workspace-link="limit-factor"><span class="workspace-icon" aria-hidden="true">◫</span>涨停因子</a>
     </div>
     <div class="workspace-group" role="group" aria-labelledby="workspace-group-3">
@@ -535,6 +538,8 @@ __REVERSAL_VIEW__
 __LOOKUP_VIEW__
 __STOCK_SIMILARITY_VIEW__
 __STOCK_DRIVER_VIEW__
+__LINKAGE_VIEW__
+<iframe hidden id="group-board" title="财联社概念分类" style="width:100%;height:calc(100dvh - 64px);border:0" data-content="__GROUP_BOARD__"></iframe>
 __FACTOR_VIEW__
 </main>
 </div>
@@ -575,6 +580,7 @@ __CONCEPT_LAYER__
 </script>
 <script>
 __MAINLINE_LAYER__
+__LINKAGE_JS__
 </script>
 <script>
 (() => {
@@ -607,6 +613,8 @@ __MAINLINE_LAYER__
     "stock-lookup": "个股基本信息",
     "stock-similarity": "个股走势相似度",
     "stock-driver": "个股行业与概念跟随",
+    "concept-groups": "财联社概念分类",
+    "linkage": "行业概念联动",
   };
   let activeRoute;
 
@@ -623,6 +631,13 @@ __MAINLINE_LAYER__
     lookupView.hidden = route !== "stock-lookup";
     similarityView.hidden = route !== "stock-similarity";
     driverView.hidden = route !== "stock-driver";
+    document.getElementById('linkage').hidden = route !== 'linkage';
+    const board = document.getElementById('group-board');
+    board.hidden = route !== 'concept-groups';
+    if (!board.hidden && board.dataset.content) {
+      board.srcdoc = board.dataset.content;
+      board.removeAttribute('data-content');
+    }
     for (const panel of dailyPanel) panel.hidden = panel.dataset.dailyPanel !== route;
     for (const link of navigation) {
       if (link.dataset.workspaceLink === route) link.setAttribute("aria-current", "page");

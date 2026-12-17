@@ -6,7 +6,10 @@
   const analytics = window.ConceptRelations;
   if (!source || !byId("view") || !analytics) return;
 
-  const { dates, stocks, returns, industryHistory = {}, conceptTags = {} } = JSON.parse(source.textContent);
+  const { dates, stocks, returns, history = {}, industryHistory = {}, conceptTags = {} } = JSON.parse(source.textContent);
+  for (const [symbol, changes] of Object.entries(history)) {
+    for (const [index, change] of Object.entries(changes)) returns[symbol][index] ??= change;
+  }
   const barsSource = byId("bars-data");
   const bars = barsSource ? JSON.parse(barsSource.textContent).bars : {};
   const dateIndex = new Map(dates.map((day, index) => [day, index]));
@@ -112,7 +115,7 @@
     state.page = 0;
     updateDates();
     const available = state.index >= state.period - 1;
-    const active = symbols.filter(hasReturn);
+    const active = symbols.filter(symbol => hasReturn(symbol) && history[symbol]?.[state.index] == null);
     const minimum = Math.ceil(state.period * .8);
     byId("coverage").textContent = dates.length ?
       "沪深主板 · " + active.length.toLocaleString("zh-CN") + " 只在截至日有有效收益 · 至少配对 " + minimum + " 日" :
@@ -126,10 +129,14 @@
     } else if (state.anchor && !hasReturn(state.anchor)) {
       byId("status").textContent = "观察个股在所选截至日缺少有效收益，请切换日期或个股。";
     } else {
-      byId("status").textContent = "";
+      const first = state.index - state.period + 1;
+      const restored = Object.keys(history[state.anchor] || {}).filter(i => i >= first && i <= state.index).length;
+      const valid = returns[state.anchor]?.slice(first, state.index + 1).filter(Number.isFinite).length;
+      byId("status").textContent = restored ?
+        `观察股按证券代码衔接 · 有效收益 ${valid}/${state.period} 日 · 含股票池外成交 ${restored} 日` : "";
     }
     ranked = available && hasReturn(state.anchor) ?
-      analytics.rank({ dates, concepts: Object.fromEntries(active.map((symbol) => [symbol, concepts[symbol]])) },
+      analytics.rank({ dates, concepts: Object.fromEntries([...active, state.anchor].map((symbol) => [symbol, concepts[symbol]])) },
         state.anchor, state.index, state.period).filter((record) => record.correlation > 0) : [];
     if (!state.peer) state.peer = ranked[0]?.code || "";
     updatePagination();

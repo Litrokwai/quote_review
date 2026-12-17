@@ -17,12 +17,12 @@ def active_on(intervals: set[tuple[str, str | None]], day: str) -> bool:
     return any(start <= day and (end is None or day < end) for start, end in intervals)
 
 
-def load_daily_returns(quotes_path: Path, trading_days: list[str]) -> dict[str, dict[str, float]]:
+def load_daily_returns(quotes_path: Path, trading_days: list[str], *, history: dict | None = None) -> dict[str, dict[str, float]]:
     returns_by_day = {day: {} for day in trading_days}
     with quotes_path.open(encoding="utf-8-sig", newline="") as handle:
         for record in csv.DictReader(handle):
             day = record["trade_date"]
-            if day not in returns_by_day or record["eligible"] != "1":
+            if day not in returns_by_day:
                 continue
             close_text, previous_text = record["adj_close"], record["adj_prev_close"]
             if not close_text or not previous_text:
@@ -31,6 +31,11 @@ def load_daily_returns(quotes_path: Path, trading_days: list[str]) -> dict[str, 
             if not isfinite(close) or not isfinite(previous) or min(close, previous) <= 0:
                 continue
             stock = record["symbol"].split(".", 1)[0]
+            if record["eligible"] != "1":
+                volume = float(record.get("volume") or 0)
+                if history is not None and isfinite(volume) and volume > 0:
+                    history.setdefault(stock, {})[day] = close / previous - 1
+                continue
             if stock in returns_by_day[day]:
                 raise ValueError(f"涨停概念归因 {day} 股份代码重复：{stock}")
             returns_by_day[day][stock] = close / previous - 1
@@ -65,15 +70,19 @@ def compare(
     stock: str, code: str, days: list[str], intervals: set[tuple[str, str | None]],
     returns_by_day: dict[str, dict[str, float]], weights_by_day: dict[str, dict[str, float]],
     concepts_by_day: dict[str, dict[str, tuple[float, float, int]]],
+    history: dict | None = None,
 ) -> tuple[float | None, int]:
     stock_series, concept_series = [], []
     for day in days:
         stock_return = returns_by_day[day].get(stock)
+        in_pool = stock_return is not None
+        if not in_pool and history:
+            stock_return = history.get(day)
         aggregate = concepts_by_day[day].get(code)
         if stock_return is None or aggregate is None:
             continue
         total_weight, weighted_return, members = aggregate
-        own_weight = weights_by_day[day].get(stock, 0) if active_on(intervals, day) else 0
+        own_weight = weights_by_day[day].get(stock, 0) if in_pool and active_on(intervals, day) else 0
         peer_weight = total_weight - own_weight
         if members - int(own_weight > 0) < MIN_OTHER_MEMBERS or peer_weight <= 0:
             continue
@@ -121,7 +130,8 @@ def build_stock_concept_attribution(stage: Path, review: dict) -> dict:
         names[code] = name
         intervals_by_stock[stock][code].add((start, end))
 
-    returns_by_day = load_daily_returns(stage / "factor-history-quotes.csv", days)
+    history = {}
+    returns_by_day = load_daily_returns(stage / "factor-history-quotes.csv", days, history=history)
     concepts_by_day = {
         day: aggregate_concepts(day, returns_by_day[day], weights_by_day[day], intervals_by_stock)
         for day in days
@@ -147,6 +157,7 @@ def build_stock_concept_attribution(stage: Path, review: dict) -> dict:
             for code, intervals in candidates.items():
                 coefficient, paired = compare(
                     stock, code, window_days, intervals, returns_by_day, weights_by_day, concepts_by_day,
+                    history.get(stock),
                 )
                 if coefficient is not None and coefficient > 0:
                     ranked.append({"code": code, "name": names[code], "correlation": coefficient, "paired": paired})

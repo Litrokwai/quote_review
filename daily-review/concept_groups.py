@@ -13,6 +13,7 @@ from stock_concept_attribution import active_on, aggregate_concepts, compare, lo
 HERE = Path(__file__).resolve().parent
 LIMITS = (0.05, 0.08, 0.10, 0.15)
 DEFAULT = 0.08
+DEFAULT_MAPPING = HERE / 'taxonomy-review-2026-12-16-v2.tsv'
 
 
 def read_json(path):
@@ -31,7 +32,7 @@ def load_map(path, names):
             mapping[code] = dict(code=code, name=name, group=name, category='待分类', relation='独立',
                                  status='待核', cross='', reason='快照新增，需核实')
         row = mapping[code]
-        if row['name'] != name or not row['group'] or row['status'] not in ('初拟', '待核', '已核'):
+        if row['name'] != name or not row['group'] or row['status'] not in ('初拟', '待核', '复盘归类', '已核'):
             raise ValueError(f'请核实分类 {code} {name}')
         row['candidate'] = row['group']
         row['theme'] = row.get('theme') or row['category']
@@ -53,7 +54,8 @@ def market(path, taxonomy):
     if not start or len(days) < WINDOW or calendar != sorted(set(calendar)):
         raise ValueError('交易日历或前日市值窗口不完整')
     weights = {day: source['floatCaps'][calendar[i-1]] for i, day in enumerate(days, start)}
-    returns = load_daily_returns(path / 'factor-history-quotes.csv', days)
+    history = {}
+    returns = load_daily_returns(path / 'factor-history-quotes.csv', days, history=history)
     intervals = defaultdict(lambda: defaultdict(set))
     for stock, code, name, begin, end in source['memberships']:
         if taxonomy[code]['name'] != name:
@@ -62,7 +64,7 @@ def market(path, taxonomy):
         # 同组多个有效区间只触发一次 active_on，股票市值只累加一次。
         intervals[stock]['#' + taxonomy[code]['group']].add((begin, end))
     aggregates = {d: aggregate_concepts(d, returns[d], weights[d], intervals) for d in days}
-    return days, aggregates, returns, weights, intervals
+    return days, aggregates, returns, weights, intervals, history
 
 
 def choose(values, union, limit):
@@ -74,10 +76,10 @@ def choose(values, union, limit):
 
 
 def assess(symbol, codes, window, market_data, taxonomy, latest, sensitivity):
-    _, aggregates, returns, weights, intervals = market_data
+    _, aggregates, returns, weights, intervals, history = market_data
     stock = symbol[:6]
     def estimate(key):
-        return compare(stock, key, window, intervals[stock][key], returns, weights, aggregates)
+        return compare(stock, key, window, intervals[stock][key], returns, weights, aggregates, history.get(stock))
 
     buckets = defaultdict(list)
     for code in sorted(set(codes)):
@@ -151,7 +153,7 @@ def build(path, mapping):
     review = read_json(path / 'daily_review_market_cap.json')
     taxonomy = load_map(mapping, lookup['concepts'])
     market_data = market(path, taxonomy)
-    days, aggregates, returns, weights, intervals = market_data
+    days, aggregates, returns, weights, intervals, _ = market_data
     dates = sorted(lookup['days'])
     if dates != days[-len(dates):] or dates[-1] != review['end'] or dates[0] < review['start']:
         raise ValueError('行情与复盘区间不一致')
@@ -190,22 +192,26 @@ def build(path, mapping):
                 taxonomy=labels, pairs=pairs, sensitivity=trials, history=list(summarize(counts)))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--refresh', type=Path, default=HERE.parent/'snapshots/2026-12-16')
-    parser.add_argument('--mapping', type=Path, default=HERE/'taxonomy-review-2026-12-16.tsv')
-    parser.add_argument('--output', type=Path, default=HERE.parent/'concept-review.html')
-    args = parser.parse_args()
-    data = build(args.refresh, args.mapping)
+def render_board(data):
     template = (HERE/'concept-groups.html').read_text(encoding='utf-8-sig')
     if template.count('__GROUP_DATA__') != 1:
         raise ValueError('模板需要一个数据标记')
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':')).replace('<', r'\u003c')
+    return template.replace('__GROUP_DATA__', payload)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--refresh', type=Path, default=HERE.parent/'snapshots/2026-12-16')
+    parser.add_argument('--mapping', type=Path, default=DEFAULT_MAPPING)
+    parser.add_argument('--output', type=Path, default=HERE.parent/'concept-review.html')
+    args = parser.parse_args()
+    data = build(args.refresh, args.mapping)
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         draft = Path(temp)/output.name
-        draft.write_text(template.replace('__GROUP_DATA__', payload), encoding='utf-8')
+        draft.write_text(render_board(data), encoding='utf-8')
         draft.replace(output)
     print(len(data['stocks']), len(data['pairs']), output)
 

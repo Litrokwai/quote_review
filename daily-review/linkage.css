@@ -1,0 +1,25 @@
+#linkage { display:grid; gap:12px; min-width:0; grid-template-columns:minmax(0,1fr); font-variant-numeric:tabular-nums; }
+#linkage .panel { padding:16px; }
+#linkage .link-line { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+#linkage h1 { margin:0 14px 0 0; font-size:22px; }
+#linkage h2 { font-size:16px; margin:16px 0 8px; }
+#linkage p,#linkage small,#lk-summary,#lk-hint { color:var(--muted); font-size:12px; }
+#linkage button,#linkage select,#linkage input { background:var(--surface-raised); color:var(--text); border:1px solid var(--line); padding:7px 10px; border-radius:6px; cursor:pointer; max-width:100%; }
+#linkage button:hover,#linkage button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+#linkage button:disabled { opacity:.45; cursor:default; }
+#lk-tabs { margin:16px 0 0; }
+#linkage .lk-scroll { overflow:auto; max-height:56vh; margin:8px 0; }
+#linkage :is(th,td) { padding:8px; white-space:nowrap; font-size:13px; text-align:right; }
+#linkage :is(th,td):first-child { text-align:left; position:sticky; left:0; background:var(--surface); z-index:1; }
+#linkage th { position:sticky; top:0; z-index:2; background:var(--surface-raised); }
+#linkage th:first-child { z-index:3; }
+#linkage td button { border:1px solid transparent; color:var(--accent); background:transparent; padding:4px 6px; }
+#linkage .lk-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:8px; margin:12px 0; }
+#linkage .lk-tiles div { padding:10px; background:var(--surface-raised); border-radius:8px; }
+#linkage strong { display:block; font-size:18px; margin-top:4px; }
+#linkage .lk-pos { color:var(--up); }
+#linkage .lk-neg { color:var(--down); }
+#linkage .lk-heat { min-width:65px; width:100%; color:var(--text); }
+#linkage .lk-members { white-space:normal; min-width:240px; max-width:580px; text-align:left; }
+#linkage .lk-page { display:flex; gap:10px; align-items:center; justify-content:end; margin:8px 0; }
+@media(max-width:680px){#linkage .panel{padding:10px}#linkage button{font-size:12px}#linkage .filters label{max-width:100%}}

@@ -243,6 +243,7 @@
       if (listed > boundary) coverage.push("上市以来");
       if (daysInScope.at(-1) < day) coverage.push("所选截至日暂无历史数据");
       if (history.dates[0] > boundary && history.dates[0] > listed) coverage.push("窗口起始段暂无覆盖");
+      coverage.push("按证券代码衔接更名前后行情，采用各交易日实际涨跌停价");
     } else {
       coverage.push(listed > day && day ? "所选截至日早于上市日期" : "所选区间暂无涨跌停历史数据");
     }

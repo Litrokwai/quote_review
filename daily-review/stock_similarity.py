@@ -53,6 +53,8 @@ def build_stock_similarity(
     driver_history: dict | None = None,
 ) -> tuple[dict, dict]:
     positions = {day: index for index, day in enumerate(dates)}
+    if driver_history is None:
+        driver_history = {}
     returns_by_stock = {}
     bars_by_stock = {}
     names = {}
@@ -63,9 +65,7 @@ def build_stock_similarity(
                 continue
             symbol = row["symbol"]
             eligible = row["eligible"] == "1"
-            if not eligible and driver_history is None:
-                continue
-            bar = parse_bar(row) if eligible else None
+            bar = parse_bar(row)
             if bar is not None:
                 if symbol not in bars_by_stock:
                     bars_by_stock[symbol] = [None] * len(dates)
@@ -101,7 +101,8 @@ def build_stock_similarity(
         "stocks": stocks,
         "returns": returns_by_stock,
         "industryHistory": industry_history(dates, stocks, lookup, industry_input, industry_returns),
-        "conceptTags": build_similarity_concepts(attribution_input, dates, returns_by_stock),
+        "history": {symbol: driver_history[symbol] for symbol in stocks if symbol in driver_history},
+        "conceptTags": build_similarity_concepts(attribution_input, dates, returns_by_stock, driver_history),
     }
     return similarity, {"bars": {symbol: bars_by_stock[symbol] for symbol in stocks if symbol in bars_by_stock}}
 
