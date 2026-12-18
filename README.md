@@ -31,6 +31,19 @@ py -3.12 -B daily-review/build-dashboard.py --refresh snapshots/2026-12-16
 
 在仓库根目录执行以上命令，生成的 `daily-market-review.html` 位于同一目录。离线重建使用 Python 3.12 标准库。刷新新交易日另需原有 SQL Server 网络权限、SQLAlchemy、数据库驱动、外部 `catalog-reference` 和 `daily-review-refresh-20261211` 采集脚本目录，并根据设备调整本地路径。
 
+## 每日自动更新
+
+日常使用建议只运行统一入口 `daily-review/run_daily_update.py`。它会读取最新快照、查询交易日历中基准日之后的最新有效交易日、复用现有 SQL Server 主板行情导出逻辑，并把过程写入 `logs/daily-update-YYYY-MM-DD.log`。没有新交易日时直接退出，数据源失败时保留上一版页面。
+
+```powershell
+Set-Location 'D:\quote_review'
+py -3.12 -B daily-review\run_daily_update.py --through 2026-12-18
+```
+
+收盘后数据可能仍在补录。建议在 Windows 任务计划程序建立两个触发器，交易日 18:30 和次日 09:00，调用 `daily-review\run_daily_update.bat --through YYYY-MM-DD`。若希望脚本自动从数据库日历判断日期，可省略 `--through`。任务应设置为网络可用时运行，项目目录和 `catalog-reference` 目录需在该设备上存在，SQL Server 凭据只放在本机配置文件中，不提交到 GitHub。
+
+首次部署先运行 `py -3.12 -B daily-review\run_daily_update.py --dry-run` 检查快照目录和 Python 环境。成功导出后，用 `py -3.12 -B daily-review\build-dashboard.py --refresh <生成的快照目录>` 重建根目录页面。
+
 快照目录按交易日保存，`snapshots/2026-12-16` 是当前最新可复盘版本。`daily-review/taxonomy-review-2026-12-16-v2.tsv` 是财联社概念两级分类和复盘归类映射。
 
 ### 2026-12-16 统计与维护

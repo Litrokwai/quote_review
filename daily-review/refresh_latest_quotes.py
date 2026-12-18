@@ -11,8 +11,13 @@ from shutil import copyfileobj
 STAGE = Path(__file__).resolve().parent
 ROOT = STAGE.parents[1]
 BASELINE = ROOT / "daily-review-refresh-20261211"
-sys.path.insert(0, str(BASELINE))
-import extract_poc
+if BASELINE.is_dir():
+    sys.path.insert(0, str(BASELINE))
+    import extract_poc
+else:
+    # 新设备只保留 Git 仓库时，使用仓库内的导出器。
+    sys.path.insert(0, str(ROOT / "quote_review" / "poc_stage"))
+    import extract_poc
 
 
 def append_quotes(old_path: Path, new_path: Path, path: Path) -> None:
